@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindBridge - Counseling Facilitator Platform (India)</title>
+
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Leaflet CSS & JS for Interactive Map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        #map { height: 480px; width: 100%; border-radius: 0.75rem; }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-teal-600 text-white p-2 rounded-xl flex items-center justify-center">
+                        <i class="fa-solid fa-brain text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-bold bg-gradient-to-r from-teal-700 to-emerald-600 bg-clip-text text-transparent block leading-tight">MindBridge</span>
+                        <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block">India's Therapy Facilitator</span>
+                    </div>
+                </div>
+
+                <nav class="flex flex-wrap gap-2">
+                    <button onclick="switchTab('client')" id="tab-client" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-teal-700 bg-teal-50 transition">
+                        <i class="fa-solid fa-calendar-check mr-1.5"></i>Find a Counselor
+                    </button>
+                    <button onclick="switchTab('map')" id="tab-map" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-map-location-dot mr-1.5"></i>Therapy Map (India)
+                    </button>
+                    <button onclick="switchTab('counselor')" id="tab-counselor" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-user-doctor mr-1.5"></i>Counselor Portal
+                    </button>
+                    <button onclick="switchTab('corporate')" id="tab-corporate" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-building-user mr-1.5"></i>Corporate Benefits
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
+
+        <!-- TAB 1: CLIENT BOOKING HUB -->
+        <section id="sec-client" class="tab-content block">
+            <div class="mb-8 text-center md:text-left flex flex-col md:flex-row md:justify-between md:items-end gap-4">
+                <div>
+                    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Support Tailored For You • भारत के लिए परामर्श</h1>
+                    <p class="text-slate-600 mt-1">Connect with verified Indian counselors specializing in student/exam stress, anxiety, relationship guidance, and personal growth.</p>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 flex items-center gap-2 self-center md:self-auto text-xs text-emerald-800 font-medium shadow-sm">
+                    <span class="flex h-2 w-2 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>Flexible 15-Min Slots Available — Pay Only For Time Used</span>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-8 flex flex-wrap gap-2 items-center">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-2">Filter by Audience & Need:</span>
+                <button onclick="filterCounselors('all', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white">All Counselors</button>
+                <button onclick="filterCounselors('Students (JEE/NEET)', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Students (JEE/NEET/Aspirants)</button>
+                <button onclick="filterCounselors('Teens', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Teens</button>
+                <button onclick="filterCounselors('Adult Women', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Adult Women</button>
+                <button onclick="filterCounselors('Adult Men', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Adult Men</button>
+                <button onclick="filterCounselors('Anxiety', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Anxiety & Stress</button>
+                <button onclick="filterCounselors('Life & Career', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Life & Career Guidance</button>
+                <button onclick="filterCounselors('Hindi', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Hindi / Regional Languages</button>
+            </div>
+
+            <!-- Counselor Cards Grid -->
+            <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- TAB 2: PATIENT GEOGRAPHIC MAP (INDIA METROS) -->
+        <section id="sec-map" class="tab-content hidden">
+            <div class="mb-6">
+                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Active Therapy Participation Map (India)</h1>
+                <p class="text-slate-600 mt-1">Real-time visualization of individuals actively receiving support across major Indian metropolitan hubs on MindBridge.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <div id="map"></div>
+                </div>
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 mb-4">City Volume Metrics (India)</h2>
+                        <div id="city-list" class="space-y-4"></div>
+                    </div>
+                    <div class="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-100 text-xs text-teal-800">
+                        <i class="fa-solid fa-circle-info mr-1"></i> Data updated daily. Patient identity, location, and records are kept confidential under the Mental Healthcare Act, 2017.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: COUNSELOR REGISTRATION & SLOT MANAGEMENT -->
+        <section id="sec-counselor" class="tab-content hidden">
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Counselor Onboarding Portal</h2>
+                <p class="text-slate-600 text-sm mb-6">Register your practice in India and publish your available 15-minute consultation slots.</p>
+
+                <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name & Qualifications</label>
+                        <input type="text" id="reg-name" required placeholder="e.g. Dr. Priya Sharma, PhD" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Specialties, Languages & Focus Areas</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Students (JEE/NEET)" class="spec-check"> Students (JEE/NEET)</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Teens" class="spec-check"> Teens</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Adult Women" class="spec-check"> Adult Women</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Adult Men" class="spec-check"> Adult Men</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Anxiety" class="spec-check"> Anxiety & Stress</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Life & Career" class="spec-check"> Life & Career</label>
+                            <label class="flex items-center gap-2"><input type="checkbox" value="Hindi" class="spec-check"> Hindi / Regional</label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fee per 15 Mins (₹)</label>
+                            <input type="number" id="reg-rate" required min="0" placeholder="250" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Indian City / Base</label>
+                            <input type="text" id="reg-city" required placeholder="e.g. Mumbai, Delhi, Bengaluru" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Add Available 15-Minute Slots (Comma separated)</label>
+                        <input type="text" id="reg-slots" required placeholder="Today 4:00 PM (15m), Today 4:15 PM (15m), Tomorrow 10:00 AM (15m)" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                    </div>
+
+                    <button id="register-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Register & Publish Inventory</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 4: CORPORATE COUPONS & PARTNERSHIPS -->
+        <section id="sec-corporate" class="tab-content hidden">
+            <div class="max-w-4xl mx-auto space-y-8">
+                <div class="bg-gradient-to-r from-teal-800 to-emerald-900 text-white p-8 rounded-2xl shadow-lg">
+                    <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-bold uppercase tracking-wider">Employee Assistance Program (EAP) • India</span>
+                    <h2 class="text-3xl font-extrabold mt-3">Corporate Wellness & Mental Health Benefits</h2>
+                    <p class="text-teal-100 mt-2 text-sm leading-relaxed max-w-2xl">Empowering employees across Indian enterprises. Partnered organizations cover or subsidize therapy sessions. Input your Indian corporate redemption code when scheduling any 15-minute or full session.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-4">Active Corporate EAP Coupons (India)</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="border border-dashed border-teal-500 bg-teal-50/50 p-4 rounded-xl flex justify-between items-center">
+                            <div>
+                                <span class="font-mono font-bold text-teal-800 text-lg">CORP100</span>
+                                <p class="text-xs text-slate-600">100% Indian Enterprise EAP Cover (₹0 Session Cost)</p>
+                            </div>
+                            <span class="text-xs bg-teal-600 text-white px-2.5 py-1 rounded-md font-semibold">Active</span>
+                        </div>
+                        <div class="border border-dashed border-indigo-500 bg-indigo-50/50 p-4 rounded-xl flex justify-between items-center">
+                            <div>
+                                <span class="font-mono font-bold text-indigo-800 text-lg">WELLNESS50</span>
+                                <p class="text-xs text-slate-600">50% Subsidy (50% Off any slot)</p>
+                            </div>
+                            <span class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-md font-semibold">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BOOKING MODAL -->
+    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-lg font-bold text-slate-900">Confirm Appointment</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div id="modal-summary" class="bg-slate-50 p-4 rounded-xl text-sm space-y-1"></div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Corporate Promo Code / EAP Code</label>
+                <div class="flex gap-2">
+                    <input type="text" id="coupon-code" placeholder="e.g. CORP100" class="flex-grow px-3 py-2 border rounded-lg text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-teal-500">
+                    <button onclick="applyCoupon()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">Apply</button>
+                </div>
+                <p id="coupon-message" class="text-xs font-medium hidden"></p>
+            </div>
+
+            <div class="border-t pt-4 flex justify-between items-center">
+                <div>
+                    <span class="text-xs text-slate-500 block">Total Payable</span>
+                    <span id="final-price" class="text-2xl font-extrabold text-slate-900">₹0</span>
+                </div>
+                <button id="confirm-booking-btn" onclick="confirmBooking()" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-md transition">Confirm Booking</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxjXuwLqBJlD8xnwk4Id3YoeQf7vOJxctZtzmaU1Hc1_hk09HinYORIqJ5ZCA-f9sX-/exec";
+
+        let counselors = [
+            {
+                id: 1,
+                name: "Dr. Priya Sharma, PhD",
+                title: "Clinical Psychologist & Student Counselor",
+                tags: ["Students (JEE/NEET)", "Teens", "Anxiety", "Hindi"],
+                rate15Min: 250,
+                city: "Mumbai",
+                rating: "4.9",
+                slots: ["Today 4:00 PM (15m)", "Today 4:15 PM (15m)", "Tomorrow 11:00 AM (15m)"]
+            },
+            {
+                id: 2,
+                name: "Rohan Kulkarni, M.Sc.",
+                title: "Counseling Psychologist & Career Coach",
+                tags: ["Life & Career", "Adult Men", "Anxiety"],
+                rate15Min: 300,
+                city: "Bengaluru",
+                rating: "4.8",
+                slots: ["Today 6:00 PM (15m)", "Tomorrow 5:30 PM (15m)"]
+            },
+            {
+                id: 3,
+                name: "Ananya Verma, M.Phil",
+                title: "Therapist for Women & Young Adults",
+                tags: ["Adult Women", "Teens", "Hindi"],
+                rate15Min: 275,
+                city: "Delhi NCR",
+                rating: "4.9",
+                slots: ["Today 2:30 PM (15m)", "Tomorrow 1:00 PM (15m)"]
+            }
+        ];
+
+        const metroCities = [
+            { name: "Mumbai", lat: 19.0760, lng: 72.8777, users: 1420 },
+            { name: "Delhi NCR", lat: 28.6139, lng: 77.2090, users: 1680 },
+            { name: "Bengaluru", lat: 12.9716, lng: 77.5946, users: 1290 },
+            { name: "Hyderabad", lat: 17.3850, lng: 78.4867, users: 840 },
+            { name: "Chennai", lat: 13.0827, lng: 80.2707, users: 760 },
+            { name: "Pune", lat: 18.5204, lng: 73.8567, users: 690 }
+        ];
+
+        let activeFilter = "all";
+        let selectedBooking = null;
+        let discountMultiplier = 1;
+        let mapInstance = null;
+
+        function isApiConfigured() {
+            return Boolean(GOOGLE_SHEET_API_URL) && GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/macros/s/");
+        }
+
+        async function loadCounselorsFromSheet() {
+            if (!isApiConfigured()) return;
+            try {
+                const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getCounselors`);
+                const data = await res.json();
+                if (data.status === "ok" && Array.isArray(data.counselors) && data.counselors.length > 0) {
+                    counselors = data.counselors;
+                    renderCounselors();
+                }
+            } catch (err) {
+                console.warn("Using fallback counselors:", err);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`sec-${tabName}`).classList.remove("hidden");
+
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.classList.remove("text-teal-700", "bg-teal-50");
+                btn.classList.add("text-slate-600");
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove("text-slate-600");
+            activeBtn.classList.add("text-teal-700", "bg-teal-50");
+
+            if (tabName === "map") initMap();
+        }
+
+        function filterCounselors(filter, btnEl) {
+            activeFilter = filter;
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.classList.remove("bg-slate-900", "text-white");
+                btn.classList.add("bg-slate-100", "text-slate-600");
+            });
+            if (btnEl) {
+                btnEl.classList.remove("bg-slate-100", "text-slate-600");
+                btnEl.classList.add("bg-slate-900", "text-white");
+            }
+            renderCounselors();
+        }
+
+        function renderCounselors() {
+            const grid = document.getElementById("counselor-grid");
+            const filtered = activeFilter === "all"
+                ? counselors
+                : counselors.filter(c => c.tags.includes(activeFilter));
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border text-center text-slate-500 text-sm">No counselors match this filter right now.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between hover:border-teal-300 transition">
+                    <div>
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h3 class="font-bold text-lg text-slate-900">${c.name}</h3>
+                                <p class="text-xs text-slate-500">${c.title} • <span class="font-medium text-slate-700">${c.city}</span></p>
+                            </div>
+                            <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200">
+                                <i class="fa-solid fa-star mr-1"></i>${c.rating}
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-1.5 mt-4">
+                            ${c.tags.map(t => `<span class="text-[11px] bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full font-medium">${t}</span>`).join("")}
+                        </div>
+
+                        <div class="mt-5">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Available 15-Min Slots</span>
+                            <div class="flex flex-wrap gap-2">
+                                ${c.slots.length ? c.slots.map(slot => `
+                                    <button onclick="openBookingModal(${c.id}, '${slot.replace(/'/g, "\\'")}')" class="text-xs bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+                                        ${slot}
+                                    </button>
+                                `).join("") : `<span class="text-xs text-slate-400 italic">No open slots today</span>`}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t flex items-center justify-between">
+                        <span class="text-xs text-slate-500">15-min consultation</span>
+                        <span class="text-lg font-extrabold text-slate-900">₹${c.rate15Min}</span>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function openBookingModal(counselorId, slot) {
+            const counselor = counselors.find(c => String(c.id) === String(counselorId));
+            if (!counselor) return;
+
+            selectedBooking = { counselor, slot };
+            discountMultiplier = 1;
+            document.getElementById("coupon-code").value = "";
+            document.getElementById("coupon-message").classList.add("hidden");
+
+            document.getElementById("modal-summary").innerHTML = `
+                <div><strong class="text-slate-900">Counselor:</strong> ${counselor.name} (${counselor.city})</div>
+                <div><strong class="text-slate-900">Slot:</strong> ${slot}</div>
+                <div><strong class="text-slate-900">Base Fee:</strong> ₹${counselor.rate15Min}</div>
+            `;
+            updateFinalPrice();
+            document.getElementById("booking-modal").classList.remove("hidden");
+        }
+
+        function closeModal() {
+            document.getElementById("booking-modal").classList.add("hidden");
+            selectedBooking = null;
+        }
+
+        function applyCoupon() {
+            const code = document.getElementById("coupon-code").value.trim().toUpperCase();
+            const msg = document.getElementById("coupon-message");
+            msg.classList.remove("hidden");
+
+            if (code === "CORP100") {
+                discountMultiplier = 0;
+                msg.className = "text-xs font-medium text-emerald-700";
+                msg.textContent = "CORP100 applied: 100% covered by corporate EAP.";
+            } else if (code === "WELLNESS50") {
+                discountMultiplier = 0.5;
+                msg.className = "text-xs font-medium text-indigo-700";
+                msg.textContent = "WELLNESS50 applied: 50% discount active.";
+            } else {
+                discountMultiplier = 1;
+                msg.className = "text-xs font-medium text-rose-600";
+                msg.textContent = "Invalid code. Try CORP100 or WELLNESS50.";
+            }
+            updateFinalPrice();
+        }
+
+        function updateFinalPrice() {
+            if (!selectedBooking) return;
+            const total = Math.round(selectedBooking.counselor.rate15Min * discountMultiplier);
+            document.getElementById("final-price").textContent = `₹${total}`;
+        }
+
+        async function confirmBooking() {
+            if (!selectedBooking) return;
+            const btn = document.getElementById("confirm-booking-btn");
+            btn.disabled = true;
+            btn.textContent = "Booking...";
+
+            const { counselor, slot } = selectedBooking;
+            const coupon = document.getElementById("coupon-code").value.trim().toUpperCase();
+            const finalPrice = Math.round(counselor.rate15Min * discountMultiplier);
+
+            counselor.slots = counselor.slots.filter(s => s !== slot);
+            renderCounselors();
+
+            if (isApiConfigured()) {
+                try {
+                    await fetch(GOOGLE_SHEET_API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "bookSlot",
+                            counselorId: counselor.id,
+                            counselorName: counselor.name,
+                            slot,
+                            coupon,
+                            finalPrice
+                        })
+                    });
+                } catch (err) {
+                    console.error("Failed to sync booking to Google Sheet:", err);
+                }
+            }
+
+            btn.disabled = false;
+            btn.textContent = "Confirm Booking";
+            closeModal();
+            alert(`Booked ${slot} with ${counselor.name} (Total: ₹${finalPrice}).`);
+        }
+
+        async function handleCounselorRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById("register-btn");
+            btn.disabled = true;
+            btn.textContent = "Publishing...";
+
+            const name = document.getElementById("reg-name").value.trim();
+            const tags = Array.from(document.querySelectorAll(".spec-check:checked")).map(cb => cb.value);
+            const rate15Min = Number(document.getElementById("reg-rate").value) || 250;
+            const city = document.getElementById("reg-city").value.trim();
+            const slots = document.getElementById("reg-slots").value.split(",").map(s => s.trim()).filter(Boolean);
+
+            const newCounselor = {
+                id: Date.now(),
+                name,
+                title: "Verified Counselor",
+                tags: tags.length ? tags : ["Anxiety"],
+                rate15Min,
+                city,
+                rating: "5.0",
+                slots
+            };
+
+            counselors.unshift(newCounselor);
+            renderCounselors();
+
+            if (isApiConfigured()) {
+                try {
+                    await fetch(GOOGLE_SHEET_API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({
+                            action: "registerCounselor",
+                            counselor: newCounselor
+                        })
+                    });
+                } catch (err) {
+                    console.error("Failed to save counselor to Google Sheet:", err);
+                }
+            }
+
+            e.target.reset();
+            btn.disabled = false;
+            btn.textContent = "Register & Publish Inventory";
+            switchTab("client");
+        }
+
+        function initMap() {
+            const listEl = document.getElementById("city-list");
+            listEl.innerHTML = metroCities.map(c => `
+                <div class="flex justify-between items-center border-b pb-2.5 text-sm">
+                    <span class="font-semibold text-slate-800">${c.name}</span>
+                    <span class="font-mono text-xs bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full">${c.users.toLocaleString()} active</span>
+                </div>
+            `).join("");
+
+            if (mapInstance) {
+                setTimeout(() => mapInstance.invalidateSize(), 100);
+                return;
+            }
+
+            mapInstance = L.map("map").setView([20.5937, 78.9629], 5);
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(mapInstance);
+
+            metroCities.forEach(c => {
+                L.circleMarker([c.lat, c.lng], {
+                    radius: Math.max(8, Math.min(20, c.users / 100)),
+                    color: "#0f766e",
+                    fillColor: "#10b981",
+                    fillOpacity: 0.75
+                }).addTo(mapInstance).bindPopup(`<strong>${c.name}</strong><br>${c.users.toLocaleString()} active users`);
+            });
+        }
+
+        renderCounselors();
+        loadCounselorsFromSheet();
+    </script>
+</body>
+</html>
