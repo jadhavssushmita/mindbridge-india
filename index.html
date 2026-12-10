@@ -197,16 +197,46 @@
             </div>
         </section>
 
-        <!-- TAB 4: COUNSELOR REGISTRATION & CALENDAR SLOT BUILDER -->
+        <!-- TAB 4: COUNSELOR LOGIN, REGISTRATION & CALENDAR SLOT BUILDER -->
         <section id="sec-counselor" class="tab-content hidden">
-            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Counselor Onboarding & Slot Calendar</h2>
-                <p class="text-slate-600 text-sm mb-6">Register your practice in India and pick dates/times from the calendar builder to add 15-minute slots easily.</p>
+            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Counselor Portal & Slot Calendar</h2>
+                    <p class="text-slate-600 text-sm">Sign in with your Therapist ID & passkey to add slots to your own schedule, or register a new counselor profile.</p>
+                </div>
 
-                <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-5">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name & Qualifications</label>
-                        <input type="text" id="reg-name" required placeholder="e.g. Dr. Priya Sharma, PhD" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                <!-- Therapist Login Box -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-slate-900">Therapist Login (Required to Add Slots)</h3>
+                        <div class="flex items-center gap-2">
+                            <span id="therapist-session-tag" class="text-xs font-mono text-amber-700">Not logged in</span>
+                            <button type="button" id="th-logout-btn" onclick="logoutTherapist()" class="hidden text-xs text-rose-600 hover:underline font-semibold">Logout</button>
+                        </div>
+                    </div>
+                    <form id="therapist-login-form" onsubmit="handleTherapistLogin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="th-login-id" required placeholder="Therapist ID (e.g. TH-1042)" class="px-3 py-2 border rounded-lg text-xs font-mono uppercase bg-white">
+                        <input type="password" id="th-login-key" required placeholder="Passkey" class="px-3 py-2 border rounded-lg text-xs bg-white">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Login as Therapist</button>
+                    </form>
+                    <div id="th-generated-box" class="hidden mt-3 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 p-3 rounded-lg">
+                        Registered! Save your Therapist ID: <strong id="th-generated-id" class="font-mono"></strong> and passkey to log in later.
+                    </div>
+                </div>
+
+                <!-- New Counselor Registration Form -->
+                <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-5 border-t pt-6">
+                    <h3 class="text-base font-bold text-slate-900">Register New Counselor</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name & Qualifications</label>
+                            <input type="text" id="reg-name" required placeholder="e.g. Dr. Priya Sharma, PhD" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Set Passkey</label>
+                            <input type="password" id="reg-passkey" required minlength="4" placeholder="Create a secret passkey" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
                     </div>
 
                     <div>
@@ -255,9 +285,14 @@
                                 </select>
                             </div>
                         </div>
-                        <button type="button" onclick="addCalendarSlots()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                            <i class="fa-solid fa-calendar-plus mr-1"></i>Add Slots from Calendar
-                        </button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="addCalendarSlots()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                                <i class="fa-solid fa-calendar-plus mr-1"></i>Add Slots from Calendar
+                            </button>
+                            <button type="button" onclick="saveSlotsToLoggedInTherapist()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                                <i class="fa-solid fa-lock mr-1"></i>Save Slots to My Therapist Account
+                            </button>
+                        </div>
                     </div>
 
                     <div>
@@ -335,8 +370,10 @@
     <script>
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxjXuwLqBJlD8xnwk4Id3YoeQf7vOJxctZtzmaU1Hc1_hk09HinYORIqJ5ZCA-f9sX-/exec";
         const SESSION_KEY = "mindbridge_logged_user";
+        const THERAPIST_SESSION_KEY = "mindbridge_logged_therapist";
 
         let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        let currentTherapist = JSON.parse(localStorage.getItem(THERAPIST_SESSION_KEY) || "null");
         let myBookings = [];
 
         let counselors = [
@@ -414,6 +451,28 @@
                 banner.innerHTML = `<i class="fa-solid fa-key"></i><span>Please <button onclick="switchTab('account')" class="underline font-bold">Register or Login</button> with your User ID before booking.</span>`;
                 profBox.classList.add("hidden");
             }
+        }
+
+        function updateTherapistUI() {
+            const tag = document.getElementById("therapist-session-tag");
+            const logoutBtn = document.getElementById("th-logout-btn");
+            if (!tag) return;
+
+            if (currentTherapist && currentTherapist.therapistId) {
+                tag.className = "text-xs font-mono text-emerald-700 font-bold";
+                tag.textContent = `Logged in: ${currentTherapist.therapistId} (${currentTherapist.name})`;
+                if (logoutBtn) logoutBtn.classList.remove("hidden");
+            } else {
+                tag.className = "text-xs font-mono text-amber-700";
+                tag.textContent = "Not logged in";
+                if (logoutBtn) logoutBtn.classList.add("hidden");
+            }
+        }
+
+        function logoutTherapist() {
+            currentTherapist = null;
+            localStorage.removeItem(THERAPIST_SESSION_KEY);
+            updateTherapistUI();
         }
 
         function logoutUser() {
@@ -544,6 +603,71 @@
             btn.textContent = "Login";
         }
 
+        async function handleTherapistLogin(e) {
+            e.preventDefault();
+            const therapistId = document.getElementById("th-login-id").value.trim().toUpperCase();
+            const passkey = document.getElementById("th-login-key").value.trim();
+
+            if (!isApiConfigured()) {
+                alert("API is not configured.");
+                return;
+            }
+
+            const url = `${GOOGLE_SHEET_API_URL}?action=loginCounselor&therapistId=${encodeURIComponent(therapistId)}&passkey=${encodeURIComponent(passkey)}`;
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (data.status !== "ok" || !data.counselor) {
+                alert(data.message || "Invalid Therapist ID or passkey.");
+                return;
+            }
+
+            currentTherapist = { ...data.counselor, passkey };
+            localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
+            updateTherapistUI();
+            alert(`Logged in as ${currentTherapist.name} (${currentTherapist.therapistId}).`);
+        }
+
+        async function saveSlotsToLoggedInTherapist() {
+            if (!currentTherapist || !currentTherapist.therapistId || !currentTherapist.passkey) {
+                alert("Please log in as a therapist first so slots are only added to your own schedule.");
+                return;
+            }
+
+            const slotsArray = document.getElementById("reg-slots").value
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            if (!slotsArray.length) {
+                alert("Add or enter at least one slot first.");
+                return;
+            }
+
+            const res = await fetch(GOOGLE_SHEET_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "addCounselorSlots",
+                    therapistId: currentTherapist.therapistId,
+                    passkey: currentTherapist.passkey,
+                    slots: slotsArray
+                })
+            });
+            const data = await res.json();
+
+            if (data.status !== "ok") {
+                alert(data.message || "Could not update your slots.");
+                return;
+            }
+
+            currentTherapist.slots = data.slots || slotsArray;
+            localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
+            document.getElementById("reg-slots").value = "";
+            await loadCounselorsFromSheet();
+            alert(`Slots saved to ${currentTherapist.name} (${currentTherapist.therapistId}).`);
+        }
+
         async function fetchMyAppointments() {
             if (!currentUser || !currentUser.userId) {
                 renderMyAppointments();
@@ -658,6 +782,7 @@
 
             if (tabName === "map") initMap();
             if (tabName === "account") fetchMyAppointments();
+            if (tabName === "counselor") updateTherapistUI();
         }
 
         function filterCounselors(filter, btnEl) {
@@ -836,44 +961,53 @@
             btn.textContent = "Publishing...";
 
             const name = document.getElementById("reg-name").value.trim();
+            const passkey = document.getElementById("reg-passkey").value.trim();
             const tags = Array.from(document.querySelectorAll(".spec-check:checked")).map(cb => cb.value);
             const rate15Min = Number(document.getElementById("reg-rate").value) || 250;
             const city = document.getElementById("reg-city").value.trim();
             const slots = document.getElementById("reg-slots").value.split(",").map(s => s.trim()).filter(Boolean);
 
-            const newCounselor = {
-                id: Date.now(),
+            const newCounselorPayload = {
                 name,
+                passkey,
                 title: "Verified Counselor",
                 tags: tags.length ? tags : ["Anxiety"],
                 rate15Min,
                 city,
-                rating: "5.0",
                 slots
             };
 
-            counselors.unshift(newCounselor);
-            renderCounselors();
-
             if (isApiConfigured()) {
                 try {
-                    await fetch(GOOGLE_SHEET_API_URL, {
+                    const res = await fetch(GOOGLE_SHEET_API_URL, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "registerCounselor",
-                            counselor: newCounselor
+                            counselor: newCounselorPayload
                         })
                     });
+                    const data = await res.json();
+                    if (data.status === "ok" && data.counselor && data.counselor.therapistId) {
+                        currentTherapist = { ...data.counselor, passkey };
+                        localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
+                        document.getElementById("th-generated-id").textContent = data.counselor.therapistId;
+                        document.getElementById("th-generated-box").classList.remove("hidden");
+                        document.getElementById("th-login-id").value = data.counselor.therapistId;
+                        updateTherapistUI();
+                    }
+                    await loadCounselorsFromSheet();
                 } catch (err) {
                     console.error("Failed to save counselor to Google Sheet:", err);
                 }
+            } else {
+                counselors.unshift({ ...newCounselorPayload, id: Date.now(), rating: "5.0" });
+                renderCounselors();
             }
 
             e.target.reset();
             btn.disabled = false;
             btn.textContent = "Register & Publish Inventory";
-            switchTab("client");
         }
 
         function initMap() {
@@ -907,6 +1041,7 @@
 
         document.getElementById("slot-date").valueAsDate = new Date();
         updateAuthUI();
+        updateTherapistUI();
         loadCompaniesFromSheet();
         renderCounselors();
         renderMyAppointments();
@@ -915,5 +1050,3 @@
     </script>
 </body>
 </html>
-
-
