@@ -17,11 +17,6 @@
 
     <style>
         #map { height: 480px; width: 100%; border-radius: 0.75rem; }
-        @keyframes pulse {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { transform: scale(1.1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
     </style>
 </head>
 <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
@@ -29,7 +24,7 @@
     <!-- Header Navigation -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
+            <div class="flex flex-wrap justify-between min-h-16 py-2 items-center gap-3">
                 <div class="flex items-center gap-3">
                     <div class="bg-teal-600 text-white p-2 rounded-xl flex items-center justify-center">
                         <i class="fa-solid fa-brain text-xl"></i>
@@ -40,20 +35,30 @@
                     </div>
                 </div>
 
-                <nav class="flex flex-wrap gap-2">
-                    <button onclick="switchTab('client')" id="tab-client" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-teal-700 bg-teal-50 transition">
-                        <i class="fa-solid fa-calendar-check mr-1.5"></i>Find a Counselor
-                    </button>
-                    <button onclick="switchTab('map')" id="tab-map" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                        <i class="fa-solid fa-map-location-dot mr-1.5"></i>Therapy Map (India)
-                    </button>
-                    <button onclick="switchTab('counselor')" id="tab-counselor" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                        <i class="fa-solid fa-user-doctor mr-1.5"></i>Counselor Portal
-                    </button>
-                    <button onclick="switchTab('corporate')" id="tab-corporate" class="tab-btn px-3 sm:px-4 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                        <i class="fa-solid fa-building-user mr-1.5"></i>Corporate Benefits
-                    </button>
-                </nav>
+                <div class="flex flex-wrap items-center gap-2">
+                    <nav class="flex flex-wrap gap-1.5">
+                        <button onclick="switchTab('client')" id="tab-client" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-teal-700 bg-teal-50 transition">
+                            <i class="fa-solid fa-calendar-check mr-1.5"></i>Find a Counselor
+                        </button>
+                        <button onclick="switchTab('account')" id="tab-account" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-user-check mr-1.5"></i>Login & Appointments
+                        </button>
+                        <button onclick="switchTab('map')" id="tab-map" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-map-location-dot mr-1.5"></i>Therapy Map (India)
+                        </button>
+                        <button onclick="switchTab('counselor')" id="tab-counselor" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-user-doctor mr-1.5"></i>Counselor Portal
+                        </button>
+                        <button onclick="switchTab('corporate')" id="tab-corporate" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-building-user mr-1.5"></i>Corporate Benefits
+                        </button>
+                    </nav>
+
+                    <div id="header-user-badge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs">
+                        <span class="font-bold text-emerald-900" id="badge-userid"></span>
+                        <button onclick="logoutUser()" class="text-rose-600 hover:underline font-semibold">Logout</button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
@@ -68,12 +73,9 @@
                     <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Support Tailored For You • भारत के लिए परामर्श</h1>
                     <p class="text-slate-600 mt-1">Connect with verified Indian counselors specializing in student/exam stress, anxiety, relationship guidance, and personal growth.</p>
                 </div>
-                <div class="bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 flex items-center gap-2 self-center md:self-auto text-xs text-emerald-800 font-medium shadow-sm">
-                    <span class="flex h-2 w-2 relative">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-                    <span>Flexible 15-Min Slots Available — Pay Only For Time Used</span>
+                <div id="client-session-banner" class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-2 text-xs text-amber-900 font-medium flex items-center gap-2">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Please <button onclick="switchTab('account')" class="underline font-bold">Register or Login</button> with your User ID before booking.</span>
                 </div>
             </div>
 
@@ -94,7 +96,85 @@
             <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
-        <!-- TAB 2: PATIENT GEOGRAPHIC MAP (INDIA METROS) -->
+        <!-- TAB 2: REGISTER, LOGIN & MY APPOINTMENTS -->
+        <section id="sec-account" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Register Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                    <h2 class="text-xl font-extrabold text-slate-900 mb-1">New User Registration</h2>
+                    <p class="text-xs text-slate-500 mb-5">Select your company, enter your name and phone number to generate a Login User ID.</p>
+
+                    <form id="user-register-form" onsubmit="handleUserRegister(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Company Name</label>
+                            <select id="reg-company" required class="w-full px-4 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                                <option value="">Loading companies...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
+                            <input type="text" id="reg-user-name" required placeholder="e.g. Sushmita Rao" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number</label>
+                            <input type="tel" id="reg-user-phone" required placeholder="e.g. +91 98201 12345" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+                        <button id="user-reg-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                            Register & Generate User ID
+                        </button>
+                    </form>
+
+                    <div id="generated-id-box" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
+                        <div class="font-bold text-emerald-900">Registration Successful!</div>
+                        <div class="text-emerald-800 mt-1">Your Login User ID is: <span id="generated-userid-value" class="font-mono font-extrabold text-base bg-white px-2 py-0.5 rounded border"></span></div>
+                    </div>
+                </div>
+
+                <!-- Login Card -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Login with User ID</h2>
+                        <p class="text-xs text-slate-500 mb-5">Sign in using your generated User ID to book sessions and view your appointments.</p>
+
+                        <form id="user-login-form" onsubmit="handleUserLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">User ID</label>
+                                <input type="text" id="login-userid" required placeholder="e.g. MB-4821" class="w-full px-4 py-2 border rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number (Optional Verification)</label>
+                                <input type="tel" id="login-phone" placeholder="e.g. +91 98201 12345" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <button id="user-login-btn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                                Login
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="active-user-profile" class="hidden mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                        <div class="font-bold text-slate-900 text-sm">Active Session</div>
+                        <div><strong>User ID:</strong> <span id="prof-id" class="font-mono"></span></div>
+                        <div><strong>Name:</strong> <span id="prof-name"></span></div>
+                        <div><strong>Company:</strong> <span id="prof-company"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Booked Appointments List -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-lg font-extrabold text-slate-900">My Booked Appointments</h3>
+                    <button onclick="fetchMyAppointments()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+                        <i class="fa-solid fa-rotate mr-1"></i>Refresh
+                    </button>
+                </div>
+                <div id="my-appointments-list" class="text-sm text-slate-500">
+                    Login with your User ID to view your booked appointments.
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: PATIENT GEOGRAPHIC MAP (INDIA METROS) -->
         <section id="sec-map" class="tab-content hidden">
             <div class="mb-6">
                 <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Active Therapy Participation Map (India)</h1>
@@ -117,11 +197,11 @@
             </div>
         </section>
 
-        <!-- TAB 3: COUNSELOR REGISTRATION & SLOT MANAGEMENT -->
+        <!-- TAB 4: COUNSELOR REGISTRATION & CALENDAR SLOT BUILDER -->
         <section id="sec-counselor" class="tab-content hidden">
             <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm">
-                <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Counselor Onboarding Portal</h2>
-                <p class="text-slate-600 text-sm mb-6">Register your practice in India and publish your available 15-minute consultation slots.</p>
+                <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Counselor Onboarding & Slot Calendar</h2>
+                <p class="text-slate-600 text-sm mb-6">Register your practice in India and pick dates/times from the calendar builder to add 15-minute slots easily.</p>
 
                 <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-5">
                     <div>
@@ -153,9 +233,36 @@
                         </div>
                     </div>
 
+                    <!-- Easy Calendar Slot Builder -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Calendar Slot Builder</label>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <span class="text-[11px] text-slate-500 block mb-1">Select Date</span>
+                                <input type="date" id="slot-date" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block mb-1">Start Time</span>
+                                <input type="time" id="slot-time" value="16:00" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
+                            </div>
+                            <div>
+                                <span class="text-[11px] text-slate-500 block mb-1">Consecutive 15m Slots</span>
+                                <select id="slot-count" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
+                                    <option value="1">1 slot (15m)</option>
+                                    <option value="2" selected>2 slots (30m total)</option>
+                                    <option value="3">3 slots (45m total)</option>
+                                    <option value="4">4 slots (60m total)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addCalendarSlots()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                            <i class="fa-solid fa-calendar-plus mr-1"></i>Add Slots from Calendar
+                        </button>
+                    </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Add Available 15-Minute Slots (Comma separated)</label>
-                        <input type="text" id="reg-slots" required placeholder="Today 4:00 PM (15m), Today 4:15 PM (15m), Tomorrow 10:00 AM (15m)" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Available 15-Minute Slots (Comma separated)</label>
+                        <input type="text" id="reg-slots" required placeholder="2026-12-11 4:00 PM (15m), 2026-12-11 4:15 PM (15m)" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
                     </div>
 
                     <button id="register-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Register & Publish Inventory</button>
@@ -163,7 +270,7 @@
             </div>
         </section>
 
-        <!-- TAB 4: CORPORATE COUPONS & PARTNERSHIPS -->
+        <!-- TAB 5: CORPORATE COUPONS & PARTNERSHIPS -->
         <section id="sec-corporate" class="tab-content hidden">
             <div class="max-w-4xl mx-auto space-y-8">
                 <div class="bg-gradient-to-r from-teal-800 to-emerald-900 text-white p-8 rounded-2xl shadow-lg">
@@ -210,7 +317,7 @@
                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Corporate Promo Code / EAP Code</label>
                 <div class="flex gap-2">
                     <input type="text" id="coupon-code" placeholder="e.g. CORP100" class="flex-grow px-3 py-2 border rounded-lg text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-teal-500">
-                    <button onclick="applyCoupon()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">Apply</button>
+                    <button type="button" onclick="applyCoupon()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">Apply</button>
                 </div>
                 <p id="coupon-message" class="text-xs font-medium hidden"></p>
             </div>
@@ -227,6 +334,10 @@
 
     <script>
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxjXuwLqBJlD8xnwk4Id3YoeQf7vOJxctZtzmaU1Hc1_hk09HinYORIqJ5ZCA-f9sX-/exec";
+        const SESSION_KEY = "mindbridge_logged_user";
+
+        let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        let myBookings = [];
 
         let counselors = [
             {
@@ -279,6 +390,246 @@
             return Boolean(GOOGLE_SHEET_API_URL) && GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/macros/s/");
         }
 
+        function updateAuthUI() {
+            const badge = document.getElementById("header-user-badge");
+            const banner = document.getElementById("client-session-banner");
+            const profBox = document.getElementById("active-user-profile");
+
+            if (currentUser && currentUser.userId) {
+                badge.classList.remove("hidden");
+                badge.classList.add("flex");
+                document.getElementById("badge-userid").textContent = `${currentUser.userId} • ${currentUser.name}`;
+
+                banner.className = "bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 text-xs text-emerald-900 font-medium flex items-center gap-2";
+                banner.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Logged in as <strong>${currentUser.name}</strong> (${currentUser.userId}) — ${currentUser.company}</span>`;
+
+                profBox.classList.remove("hidden");
+                document.getElementById("prof-id").textContent = currentUser.userId;
+                document.getElementById("prof-name").textContent = currentUser.name;
+                document.getElementById("prof-company").textContent = currentUser.company;
+            } else {
+                badge.classList.add("hidden");
+                badge.classList.remove("flex");
+                banner.className = "bg-amber-50 border border-amber-200 rounded-lg px-4 py-2 text-xs text-amber-900 font-medium flex items-center gap-2";
+                banner.innerHTML = `<i class="fa-solid fa-key"></i><span>Please <button onclick="switchTab('account')" class="underline font-bold">Register or Login</button> with your User ID before booking.</span>`;
+                profBox.classList.add("hidden");
+            }
+        }
+
+        function logoutUser() {
+            currentUser = null;
+            myBookings = [];
+            localStorage.removeItem(SESSION_KEY);
+            updateAuthUI();
+            renderMyAppointments();
+        }
+
+        async function loadCompaniesFromSheet() {
+            const selectEl = document.getElementById("reg-company");
+            if (!selectEl) return;
+
+            const fallbackCompanies = [
+                "Axis Bank", "Bajaj Finserv", "Flipkart", "HCLTech",
+                "HDFC Bank", "ICICI Bank", "Infosys", "Larsen & Toubro (L&T)",
+                "Mahindra Group", "Reliance Industries", "Swiggy",
+                "Tata Consultancy Services (TCS)", "Tech Mahindra", "Wipro", "Zomato"
+            ];
+
+            let list = fallbackCompanies;
+            if (isApiConfigured()) {
+                try {
+                    const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getCompanies`);
+                    const data = await res.json();
+                    if (data.status === "ok" && Array.isArray(data.companies) && data.companies.length > 0) {
+                        list = data.companies;
+                    }
+                } catch (err) {
+                    console.warn("Using fallback company list:", err);
+                }
+            }
+
+            selectEl.innerHTML =
+                `<option value="">-- Select Company --</option>` +
+                list.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+        }
+
+        async function handleUserRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById("user-reg-btn");
+            btn.disabled = true;
+            btn.textContent = "Generating ID...";
+
+            const company = document.getElementById("reg-company").value;
+            const name = document.getElementById("reg-user-name").value.trim();
+            const phone = document.getElementById("reg-user-phone").value.trim();
+
+            let createdUser = {
+                userId: "MB-" + Math.floor(1000 + Math.random() * 9000),
+                name,
+                phone,
+                company
+            };
+
+            if (isApiConfigured()) {
+                try {
+                    const res = await fetch(GOOGLE_SHEET_API_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify({ action: "registerUser", name, phone, company })
+                    });
+                    const data = await res.json();
+                    if (data.status === "ok" && data.user) {
+                        createdUser = data.user;
+                    }
+                } catch (err) {
+                    console.warn("Offline fallback registration:", err);
+                }
+            }
+
+            currentUser = createdUser;
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            document.getElementById("generated-userid-value").textContent = currentUser.userId;
+            document.getElementById("generated-id-box").classList.remove("hidden");
+            document.getElementById("login-userid").value = currentUser.userId;
+
+            updateAuthUI();
+            await fetchMyAppointments();
+            btn.disabled = false;
+            btn.textContent = "Register & Generate User ID";
+        }
+
+        async function handleUserLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById("user-login-btn");
+            btn.disabled = true;
+            btn.textContent = "Logging in...";
+
+            const userId = document.getElementById("login-userid").value.trim().toUpperCase();
+            const phone = document.getElementById("login-phone").value.trim();
+
+            if (isApiConfigured()) {
+                try {
+                    const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&phone=${encodeURIComponent(phone)}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.status === "ok" && data.user) {
+                        currentUser = data.user;
+                        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+                        updateAuthUI();
+                        await fetchMyAppointments();
+                        btn.disabled = false;
+                        btn.textContent = "Login";
+                        return;
+                    } else {
+                        alert(data.message || "User ID not found.");
+                        btn.disabled = false;
+                        btn.textContent = "Login";
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("Login fallback:", err);
+                }
+            }
+
+            currentUser = {
+                userId,
+                name: currentUser?.userId === userId ? currentUser.name : "Member",
+                phone,
+                company: currentUser?.userId === userId ? currentUser.company : "Partnered Company"
+            };
+            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+            updateAuthUI();
+            renderMyAppointments();
+            btn.disabled = false;
+            btn.textContent = "Login";
+        }
+
+        async function fetchMyAppointments() {
+            if (!currentUser || !currentUser.userId) {
+                renderMyAppointments();
+                return;
+            }
+            if (isApiConfigured()) {
+                try {
+                    const url = `${GOOGLE_SHEET_API_URL}?action=getUserBookings&userId=${encodeURIComponent(currentUser.userId)}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.status === "ok" && Array.isArray(data.bookings)) {
+                        myBookings = data.bookings;
+                    }
+                } catch (err) {
+                    console.warn("Error loading user bookings:", err);
+                }
+            }
+            renderMyAppointments();
+        }
+
+        function renderMyAppointments() {
+            const container = document.getElementById("my-appointments-list");
+            if (!currentUser || !currentUser.userId) {
+                container.innerHTML = `<p class="text-sm text-slate-500">Login with your User ID to view your booked appointments.</p>`;
+                return;
+            }
+            if (!myBookings.length) {
+                container.innerHTML = `<p class="text-sm text-slate-500">No appointments booked yet for <strong>${currentUser.userId}</strong>.</p>`;
+                return;
+            }
+            container.innerHTML = `
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b text-xs uppercase text-slate-400">
+                                <th class="py-2 pr-4">Counselor</th>
+                                <th class="py-2 pr-4">Slot</th>
+                                <th class="py-2 pr-4">Company</th>
+                                <th class="py-2 pr-4">Coupon</th>
+                                <th class="py-2">Paid</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${myBookings.map(b => `
+                                <tr class="border-b last:border-0">
+                                    <td class="py-2.5 pr-4 font-semibold text-slate-800">${b.counselorName}</td>
+                                    <td class="py-2.5 pr-4">${b.slot}</td>
+                                    <td class="py-2.5 pr-4 text-slate-600">${b.company || "-"}</td>
+                                    <td class="py-2.5 pr-4 font-mono text-xs">${b.coupon || "-"}</td>
+                                    <td class="py-2.5 font-bold text-teal-700">₹${b.finalPrice}</td>
+                                </tr>
+                            `).join("")}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function addCalendarSlots() {
+            const dateVal = document.getElementById("slot-date").value;
+            const timeVal = document.getElementById("slot-time").value;
+            const count = Number(document.getElementById("slot-count").value) || 1;
+
+            if (!dateVal || !timeVal) {
+                alert("Please select both a date and start time.");
+                return;
+            }
+
+            const [year, month, day] = dateVal.split("-").map(Number);
+            const [hour, minute] = timeVal.split(":").map(Number);
+            const generated = [];
+
+            for (let i = 0; i < count; i++) {
+                const dt = new Date(year, month - 1, day, hour, minute + i * 15);
+                const h24 = dt.getHours();
+                const mins = String(dt.getMinutes()).padStart(2, "0");
+                const ampm = h24 >= 12 ? "PM" : "AM";
+                const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+                generated.push(`${dateVal} ${h12}:${mins} ${ampm} (15m)`);
+            }
+
+            const input = document.getElementById("reg-slots");
+            const existing = input.value.split(",").map(s => s.trim()).filter(Boolean);
+            input.value = Array.from(new Set([...existing, ...generated])).join(", ");
+        }
+
         async function loadCounselorsFromSheet() {
             if (!isApiConfigured()) return;
             try {
@@ -306,6 +657,7 @@
             activeBtn.classList.add("text-teal-700", "bg-teal-50");
 
             if (tabName === "map") initMap();
+            if (tabName === "account") fetchMyAppointments();
         }
 
         function filterCounselors(filter, btnEl) {
@@ -370,6 +722,12 @@
         }
 
         function openBookingModal(counselorId, slot) {
+            if (!currentUser || !currentUser.userId) {
+                alert("Please register or log in with your User ID before booking an appointment.");
+                switchTab("account");
+                return;
+            }
+
             const counselor = counselors.find(c => String(c.id) === String(counselorId));
             if (!counselor) return;
 
@@ -379,6 +737,7 @@
             document.getElementById("coupon-message").classList.add("hidden");
 
             document.getElementById("modal-summary").innerHTML = `
+                <div><strong class="text-slate-900">User:</strong> ${currentUser.name} (${currentUser.userId})</div>
                 <div><strong class="text-slate-900">Counselor:</strong> ${counselor.name} (${counselor.city})</div>
                 <div><strong class="text-slate-900">Slot:</strong> ${slot}</div>
                 <div><strong class="text-slate-900">Base Fee:</strong> ₹${counselor.rate15Min}</div>
@@ -420,7 +779,7 @@
         }
 
         async function confirmBooking() {
-            if (!selectedBooking) return;
+            if (!selectedBooking || !currentUser) return;
             const btn = document.getElementById("confirm-booking-btn");
             btn.disabled = true;
             btn.textContent = "Booking...";
@@ -432,6 +791,15 @@
             counselor.slots = counselor.slots.filter(s => s !== slot);
             renderCounselors();
 
+            myBookings.unshift({
+                counselorName: counselor.name,
+                slot,
+                company: currentUser.company,
+                coupon: coupon || "-",
+                finalPrice
+            });
+            renderMyAppointments();
+
             if (isApiConfigured()) {
                 try {
                     await fetch(GOOGLE_SHEET_API_URL, {
@@ -439,8 +807,12 @@
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "bookSlot",
+                            userId: currentUser.userId,
+                            userName: currentUser.name,
+                            company: currentUser.company,
                             counselorId: counselor.id,
                             counselorName: counselor.name,
+                            city: counselor.city,
                             slot,
                             coupon,
                             finalPrice
@@ -454,7 +826,7 @@
             btn.disabled = false;
             btn.textContent = "Confirm Booking";
             closeModal();
-            alert(`Booked ${slot} with ${counselor.name} (Total: ₹${finalPrice}).`);
+            alert(`Booked ${slot} with ${counselor.name} under ${currentUser.userId} (Total: ₹${finalPrice}).`);
         }
 
         async function handleCounselorRegister(e) {
@@ -533,8 +905,21 @@
             });
         }
 
+        document.getElementById("slot-date").valueAsDate = new Date();
+        updateAuthUI();
+        loadCompaniesFromSheet();
         renderCounselors();
+        renderMyAppointments();
         loadCounselorsFromSheet();
+        if (currentUser?.userId) fetchMyAppointments();
     </script>
 </body>
 </html>
+```[cite: 2, 3, 5, 6]
+
+---
+
+### 4. Related Companies, Countries & People
+* **Companies:** Axis Bank, Bajaj Finserv, Flipkart, HCLTech, HDFC Bank, ICICI Bank, Infosys, Larsen & Toubro (L&T), Mahindra Group, Reliance Industries, Swiggy, Tata Consultancy Services (TCS), Tech Mahindra, Wipro, Zomato, Google[cite: 1, 2, 5, 6]
+* **Countries:** India[cite: 5]
+* **People:** Sushmita[cite: 5]; sample platform profiles in the code are Dr. Priya Sharma, Rohan Kulkarni, and Ananya Verma[cite: 5]
