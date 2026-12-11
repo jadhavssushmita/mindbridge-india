@@ -79,21 +79,25 @@
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
 
         <!-- 1. MEMBER PORTAL -->
-        <section id="sec-member" class="tab-content block space-y-8">
+        <section id="sec-member" class="tab-content block space-y-6">
             <!-- Member Login & Register (Hidden once member logs in) -->
             <div id="member-auth-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <h1 class="text-xl font-extrabold text-slate-900">Member Login</h1>
-                            <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">Sessions</span>
+                            <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">EAP Access</span>
                         </div>
-                        <p class="text-xs text-slate-500 mb-5">Sign in with your Member ID to view your bookings and choose a Counselor Hub slot.</p>
+                        <p class="text-xs text-slate-500 mb-5">Sign in with your Member ID and the EAP access code sent to your email.</p>
 
                         <form id="member-login-form" onsubmit="handleMemberLogin(event)" class="space-y-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Member User ID</label>
                                 <input type="text" id="login-userid" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">EAP Access Code</label>
+                                <input type="password" id="login-access-code" required autocomplete="off" placeholder="e.g. EAP-XXXXXX" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number (Optional)</label>
@@ -111,7 +115,7 @@
                         <h2 class="text-xl font-extrabold text-slate-900">Register Member</h2>
                         <span class="text-[11px] font-bold bg-teal-50 text-teal-800 px-2.5 py-0.5 rounded-full">New Account</span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5">Select your company from the database to register and get a Member ID.</p>
+                    <p class="text-xs text-slate-500 mb-5">Select your company to register. Your unique EAP access code is saved in the database and emailed separately.</p>
 
                     <form id="member-register-form" onsubmit="handleMemberRegister(event)" class="space-y-4">
                         <div>
@@ -136,88 +140,144 @@
                     <div id="generated-id-box" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
                         <div class="font-bold text-emerald-950">Member Registered!</div>
                         <div class="text-emerald-800 mt-1 text-xs">
-                            Your Login ID: <span id="generated-userid-value" class="font-mono font-extrabold text-sm bg-white px-2.5 py-1 rounded-lg border border-emerald-200 ml-1"></span>
+                            Your Member ID: <span id="generated-userid-value" class="font-mono font-extrabold text-sm bg-white px-2.5 py-1 rounded-lg border border-emerald-200 ml-1"></span>
                         </div>
+                        <p class="text-[11px] text-emerald-900 mt-1.5">
+                            Your unique EAP access code has been stored in the database and will be sent to you via email before login.
+                        </p>
                     </div>
                 </div>
             </div>
 
             <!-- SHOWN ONLY AFTER MEMBER LOGS IN -->
-            <div id="member-logged-in-sections" class="hidden space-y-8">
-                <div id="active-member-profile" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div id="member-logged-in-sections" class="hidden space-y-6">
+                <div id="active-member-profile" class="bg-gradient-to-r from-white via-white to-teal-50/50 p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-4">
-                        <span class="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Active Member</span>
-                        <div><span class="text-slate-500">User ID:</span> <span id="prof-id" class="font-mono font-bold text-slate-900"></span></div>
-                        <div><span class="text-slate-500">Name:</span> <span id="prof-name" class="font-semibold text-slate-900"></span></div>
-                        <div><span class="text-slate-500">Company:</span> <span id="prof-company" class="font-semibold text-slate-900"></span></div>
+                        <div class="w-11 h-11 rounded-xl bg-teal-600 text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="prof-name" class="text-base font-extrabold text-slate-900"></span>
+                                <span class="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Active</span>
+                                <span id="prof-id" class="text-xs font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full"></span>
+                            </div>
+                            <p class="text-xs text-slate-500">
+                                Company: <strong id="prof-company" class="text-slate-700"></strong>
+                            </p>
+                        </div>
                     </div>
-                    <button type="button" onclick="logoutMember()" class="text-xs font-bold text-rose-600 hover:underline">Logout</button>
+
+                    <div class="flex items-center gap-3">
+                        <span id="member-session-summary" class="text-xs font-mono font-bold bg-teal-50 text-teal-900 border border-teal-200 px-3.5 py-2 rounded-xl">
+                            Available: 6 / 6 sessions
+                        </span>
+                        <button type="button" onclick="logoutMember()" class="text-xs font-bold text-rose-600 hover:bg-rose-50 border border-rose-200/80 px-3.5 py-2 rounded-xl transition">
+                            Logout
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Member Bookings: Completed & Upcoming Status -->
-                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
-                    <div class="flex flex-wrap justify-between items-center gap-3">
+                <!-- 2 SUB-TABS UNDER PROFILE: 1. Counselor Hub — Choose a Slot | 2. My Bookings -->
+                <div class="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-sm inline-flex flex-wrap gap-1.5" role="tablist" aria-label="Member Workspace Tabs">
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected="true"
+                        id="member-subtab-hub"
+                        onclick="switchMemberSubTab('hub')"
+                        class="member-subtab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-xs transition"
+                    >
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Counselor Hub — Choose a Slot</span>
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected="false"
+                        id="member-subtab-bookings"
+                        onclick="switchMemberSubTab('bookings')"
+                        class="member-subtab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition"
+                    >
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>My Bookings</span>
+                        <span id="my-bookings-badge" class="text-[11px] font-mono bg-slate-200/80 text-slate-700 px-2 py-0.5 rounded-full">0</span>
+                    </button>
+                </div>
+
+                <!-- SUB-TAB 1: COUNSELOR HUB — CHOOSE A SLOT -->
+                <div id="member-panel-hub" class="member-subpanel bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                         <div>
-                            <h2 class="text-lg font-extrabold text-slate-900">My Bookings (Upcoming & Completed)</h2>
-                            <p class="text-xs text-slate-500">Available sessions out of 6 and status of each booked slot.</p>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full">Live Availability</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 mt-2">Counselor Hub — Choose a Slot</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Filter by counselor, specialty, or city and click any open 15-minute slot to book.</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <span id="member-session-summary" class="text-xs font-mono font-bold bg-teal-50 text-teal-900 border border-teal-200 px-3 py-1.5 rounded-full">
-                                Available: 6 / 6 sessions
-                            </span>
-                            <button type="button" onclick="fetchMemberBookings()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold transition">
-                                <i class="fa-solid fa-rotate mr-1.5"></i>Refresh
-                            </button>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input
+                                    type="text"
+                                    id="counselor-search"
+                                    oninput="renderCounselors()"
+                                    placeholder="Search name or specialty..."
+                                    class="pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none w-full sm:w-56"
+                                >
+                            </div>
+                            <div class="relative">
+                                <i class="fa-solid fa-location-dot text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input
+                                    type="text"
+                                    id="counselor-city-filter"
+                                    oninput="renderCounselors()"
+                                    placeholder="Filter by city..."
+                                    class="pl-9 pr-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none w-full sm:w-44"
+                                >
+                            </div>
                         </div>
+                    </div>
+
+                    <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                </div>
+
+                <!-- SUB-TAB 2: MY BOOKINGS -->
+                <div id="member-panel-bookings" class="member-subpanel hidden bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-6">
+                    <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-100 pb-5">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-800 bg-indigo-50 px-2.5 py-0.5 rounded-full">Session History</span>
+                            <h2 class="text-xl font-extrabold text-slate-900 mt-2">My Bookings</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Track your upcoming slots, completed sessions, and remaining quota out of 6.</p>
+                        </div>
+                        <button type="button" onclick="fetchMemberBookings()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 rounded-xl font-bold transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate"></i>Refresh Bookings
+                        </button>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        <div class="border border-slate-200/80 rounded-xl p-4 bg-slate-50/50">
-                            <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>Upcoming Bookings
-                            </h3>
+                        <div class="border border-amber-200/70 rounded-2xl p-5 bg-amber-50/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Upcoming Bookings
+                                </h3>
+                                <span id="upcoming-count-pill" class="text-[11px] font-mono font-bold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0</span>
+                            </div>
                             <div id="upcoming-bookings-list" class="text-xs text-slate-500">
                                 No upcoming bookings yet.
                             </div>
                         </div>
 
-                        <div class="border border-slate-200/80 rounded-xl p-4 bg-slate-50/50">
-                            <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>Completed Bookings
-                            </h3>
+                        <div class="border border-emerald-200/70 rounded-2xl p-5 bg-emerald-50/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Completed Bookings
+                                </h3>
+                                <span id="completed-count-pill" class="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-900 px-2.5 py-0.5 rounded-full">0</span>
+                            </div>
                             <div id="completed-bookings-list" class="text-xs text-slate-500">
                                 No completed bookings yet.
                             </div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Counselor Hub -->
-                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg font-extrabold text-slate-900">Counselor Hub — Choose a Slot</h2>
-                            <p class="text-xs text-slate-500">Browse counselors and click an open slot to book.</p>
-                        </div>
-                        <div class="flex flex-col sm:flex-row gap-2.5">
-                            <input
-                                type="text"
-                                id="counselor-search"
-                                oninput="renderCounselors()"
-                                placeholder="Search counselor or specialty..."
-                                class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
-                            >
-                            <input
-                                type="text"
-                                id="counselor-city-filter"
-                                oninput="renderCounselors()"
-                                placeholder="Filter by city..."
-                                class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
-                            >
-                        </div>
-                    </div>
-
-                    <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
                 </div>
             </div>
         </section>
@@ -237,7 +297,6 @@
 
             <!-- SHOWN ONLY AFTER COUNSELOR LOGS IN -->
             <div id="counselor-logged-in-sections" class="hidden space-y-6">
-                <!-- Counselor Profile Details -->
                 <div id="counselor-profile-card" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="space-y-1">
@@ -273,7 +332,6 @@
                     </div>
                 </div>
 
-                <!-- Submitted Availability Slots -->
                 <div id="counselor-submitted-slots-card" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
                         <div>
@@ -287,7 +345,6 @@
                     </div>
                 </div>
 
-                <!-- Booking Info Table -->
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
                         <div>
@@ -303,7 +360,6 @@
                     </div>
                 </div>
 
-                <!-- Add Slots -->
                 <div id="counselor-add-slots-panel" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
                     <div>
                         <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Availability</span>
@@ -537,7 +593,6 @@
         const COUNSELOR_SESSION_KEY = "mindbridge_logged_therapist";
         const MAX_SESSIONS = 6;
 
-        // Examples of active members across India hubs
         const INDIA_HUB_EXAMPLES = [
             { name: "Mumbai", lat: 19.076, lng: 72.8777, users: 1450 },
             { name: "Bengaluru", lat: 12.9716, lng: 77.5946, users: 1820 },
@@ -549,6 +604,7 @@
 
         let currentMember = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
         let currentCounselor = JSON.parse(localStorage.getItem(COUNSELOR_SESSION_KEY) || "null");
+        let activeMemberSubTab = "hub";
         let memberBookings = [];
         let counselorBookings = [];
         let counselors = [];
@@ -611,6 +667,36 @@
             return sum % 2 === 0 ? "WELLNESS100" : "WELLNESS50";
         }
 
+        function switchMemberSubTab(subTab) {
+            activeMemberSubTab = subTab === "bookings" ? "bookings" : "hub";
+
+            const hubBtn = document.getElementById("member-subtab-hub");
+            const bookingsBtn = document.getElementById("member-subtab-bookings");
+            const hubPanel = document.getElementById("member-panel-hub");
+            const bookingsPanel = document.getElementById("member-panel-bookings");
+
+            const activeClasses = "member-subtab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 text-white shadow-xs transition";
+            const inactiveClasses = "member-subtab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition";
+
+            if (activeMemberSubTab === "bookings") {
+                hubBtn.className = inactiveClasses;
+                hubBtn.setAttribute("aria-selected", "false");
+                bookingsBtn.className = activeClasses;
+                bookingsBtn.setAttribute("aria-selected", "true");
+                hubPanel.classList.add("hidden");
+                bookingsPanel.classList.remove("hidden");
+                renderMemberBookings();
+            } else {
+                bookingsBtn.className = inactiveClasses;
+                bookingsBtn.setAttribute("aria-selected", "false");
+                hubBtn.className = activeClasses;
+                hubBtn.setAttribute("aria-selected", "true");
+                bookingsPanel.classList.add("hidden");
+                hubPanel.classList.remove("hidden");
+                renderCounselors();
+            }
+        }
+
         function renderEapCompanyDirectory() {
             const box = document.getElementById("eap-company-plans");
             if (!box) return;
@@ -661,6 +747,7 @@
                 document.getElementById("prof-name").textContent = currentMember.name;
                 document.getElementById("prof-company").textContent = currentMember.company;
                 if (grid) grid.classList.remove("hidden");
+                switchMemberSubTab(activeMemberSubTab);
             } else {
                 badge.classList.add("hidden");
                 badge.classList.remove("flex");
@@ -676,6 +763,11 @@
             const summaryEl = document.getElementById("member-session-summary");
             if (summaryEl) {
                 summaryEl.textContent = `Available: ${getRemainingSessions()} / ${MAX_SESSIONS} sessions`;
+            }
+
+            const bookingsBadge = document.getElementById("my-bookings-badge");
+            if (bookingsBadge) {
+                bookingsBadge.textContent = String(memberBookings.length);
             }
         }
 
@@ -801,6 +893,7 @@
             currentMember = null;
             memberBookings = [];
             counselors = [];
+            activeMemberSubTab = "hub";
             localStorage.removeItem(MEMBER_SESSION_KEY);
             updateMemberUI();
             renderMemberBookings();
@@ -857,14 +950,11 @@
                 });
                 const data = await res.json();
                 if (data.status === "ok" && data.user) {
-                    currentMember = data.user;
-                    localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(currentMember));
-                    document.getElementById("generated-userid-value").textContent = currentMember.userId;
+                    document.getElementById("generated-userid-value").textContent = data.user.userId;
                     document.getElementById("generated-id-box").classList.remove("hidden");
-                    document.getElementById("login-userid").value = currentMember.userId;
-                    updateMemberUI();
-                    await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
-                    showToast(`Registered ${currentMember.userId}`);
+                    document.getElementById("login-userid").value = data.user.userId;
+                    document.getElementById("login-access-code").value = "";
+                    showToast(`Registered ${data.user.userId}. EAP code saved in database.`);
                 } else {
                     showToast(data.message || "Registration failed.", "error");
                 }
@@ -884,20 +974,22 @@
             btn.textContent = "Logging in...";
 
             const userId = document.getElementById("login-userid").value.trim().toUpperCase();
+            const accessCode = document.getElementById("login-access-code").value.trim().toUpperCase();
             const phone = document.getElementById("login-phone").value.trim();
 
             try {
-                const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&phone=${encodeURIComponent(phone)}`;
+                const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&accessCode=${encodeURIComponent(accessCode)}&phone=${encodeURIComponent(phone)}`;
                 const res = await fetch(url);
                 const data = await res.json();
                 if (data.status === "ok" && data.user) {
                     currentMember = data.user;
+                    activeMemberSubTab = "hub";
                     localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(currentMember));
                     updateMemberUI();
                     await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
                     showToast(`Welcome, ${currentMember.name}`);
                 } else {
-                    showToast(data.message || "User ID not found.", "error");
+                    showToast(data.message || "Invalid credentials or inactive account.", "error");
                 }
             } catch (err) {
                 console.error("Login failed:", err);
@@ -1092,16 +1184,20 @@
                 return `<p class="text-xs text-slate-500">No sessions in this status.</p>`;
             }
             return `
-                <div class="space-y-2">
+                <div class="space-y-2.5">
                     ${list.map(b => {
                         const isDone = String(b.status || "").toLowerCase() === "completed";
                         return `
-                            <div class="bg-white border border-slate-200/80 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                                <div>
-                                    <span class="font-bold text-slate-900">${escapeHtml(b.slot || "-")}</span>
-                                    <span class="text-slate-500 ml-2">${escapeHtml(b.counselorName || b.therapistId || "")}</span>
+                            <div class="bg-white border border-slate-200/90 rounded-xl p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div class="space-y-0.5">
+                                    <div class="font-bold text-slate-900 text-sm">${escapeHtml(b.slot || "-")}</div>
+                                    <div class="text-slate-500">
+                                        ${escapeHtml(b.counselorName || b.therapistId || "Counselor")}
+                                        ${b.city ? ` • ${escapeHtml(b.city)}` : ""}
+                                        ${b.coupon ? ` • <span class="font-mono font-semibold text-slate-700">${escapeHtml(b.coupon)}</span>` : ""}
+                                    </div>
                                 </div>
-                                <span class="font-bold px-2 py-0.5 rounded-full ${isDone ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}">${isDone ? "Completed" : "Upcoming"}</span>
+                                <span class="font-bold px-2.5 py-1 rounded-full ${isDone ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200"}">${isDone ? "Completed" : "Upcoming"}</span>
                             </div>
                         `;
                     }).join("")}
@@ -1133,6 +1229,9 @@
         function renderMemberBookings() {
             const upEl = document.getElementById("upcoming-bookings-list");
             const compEl = document.getElementById("completed-bookings-list");
+            const upPill = document.getElementById("upcoming-count-pill");
+            const compPill = document.getElementById("completed-count-pill");
+            const bookingsBadge = document.getElementById("my-bookings-badge");
 
             if (!currentMember || !currentMember.userId) {
                 const msg = `<p class="text-xs text-slate-500">Login as a member to view bookings.</p>`;
@@ -1143,6 +1242,10 @@
 
             const upcoming = memberBookings.filter(b => String(b.status || "").toLowerCase() !== "completed");
             const completed = memberBookings.filter(b => String(b.status || "").toLowerCase() === "completed");
+            if (upPill) upPill.textContent = String(upcoming.length);
+            if (compPill) compPill.textContent = String(completed.length);
+            if (bookingsBadge) bookingsBadge.textContent = String(memberBookings.length);
+
             upEl.innerHTML = renderBookingRows(upcoming);
             compEl.innerHTML = renderBookingRows(completed);
         }
@@ -1254,27 +1357,27 @@
                 const tags = Array.isArray(c.tags) ? c.tags : [];
                 const slots = Array.isArray(c.slots) ? c.slots : [];
                 return `
-                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+                    <div class="bg-slate-50/50 hover:bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
                         <div>
                             <div class="flex justify-between items-start gap-3">
                                 <div>
                                     <h3 class="font-bold text-base text-slate-900">${escapeHtml(c.name || c.therapistId)}</h3>
                                     <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.city || "")} • <span class="font-mono">${escapeHtml(c.therapistId || "")}</span></p>
                                 </div>
-                                <span class="text-sm font-extrabold text-slate-900">₹${escapeHtml(c.rate15Min ?? 0)}</span>
+                                <span class="text-sm font-extrabold text-teal-900 bg-teal-50 border border-teal-200/80 px-2.5 py-1 rounded-lg">₹${escapeHtml(c.rate15Min ?? 0)}</span>
                             </div>
 
                             ${tags.length ? `
                                 <div class="flex flex-wrap gap-1.5 mt-3">
-                                    ${tags.map(t => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold">${escapeHtml(t)}</span>`).join("")}
+                                    ${tags.map(t => `<span class="text-[11px] bg-white text-slate-700 border border-slate-200/80 px-2.5 py-0.5 rounded-full font-semibold">${escapeHtml(t)}</span>`).join("")}
                                 </div>
                             ` : ""}
 
-                            <div class="mt-4">
+                            <div class="mt-4 pt-3 border-t border-slate-200/60">
                                 <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Choose a Slot</span>
                                 <div class="flex flex-wrap gap-2">
                                     ${slots.length ? slots.map(slot => `
-                                        <button type="button" onclick="openBookingModal('${escapeJsSingle(c.id)}', '${escapeJsSingle(slot)}')" class="text-xs bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 px-3 py-1.5 rounded-lg font-semibold transition">
+                                        <button type="button" onclick="openBookingModal('${escapeJsSingle(c.id)}', '${escapeJsSingle(slot)}')" class="text-xs bg-white hover:bg-teal-600 text-slate-800 hover:text-white border border-slate-200 hover:border-teal-600 px-3 py-1.5 rounded-lg font-semibold transition cursor-pointer">
                                             ${escapeHtml(slot)}
                                         </button>
                                     `).join("") : `<span class="text-xs text-slate-400 italic">No open slots</span>`}
