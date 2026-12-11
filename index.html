@@ -86,22 +86,22 @@
                     <div>
                         <div class="flex items-center justify-between mb-1">
                             <h1 class="text-xl font-extrabold text-slate-900">Member Login</h1>
-                            <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">EAP Access</span>
+                            <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">EAP Access Required</span>
                         </div>
-                        <p class="text-xs text-slate-500 mb-5">Sign in with your Member ID and the EAP access code sent to your email.</p>
+                        <p class="text-xs text-slate-500 mb-5">Enter your Member User ID and your unique EAP Access Code to sign in.</p>
 
                         <form id="member-login-form" onsubmit="handleMemberLogin(event)" class="space-y-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Member User ID</label>
-                                <input type="text" id="login-userid" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                                <label for="login-userid" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Member User ID</label>
+                                <input type="text" id="login-userid" name="login_userid" required autocomplete="off" placeholder="MB-XXXX" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">EAP Access Code</label>
-                                <input type="password" id="login-access-code" required autocomplete="off" placeholder="e.g. EAP-XXXXXX" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                                <label for="login-access-code" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">EAP Access Code (Required)</label>
+                                <input type="text" id="login-access-code" name="login_eap_code" required autocomplete="off" placeholder="Enter your EAP access code" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number (Optional)</label>
-                                <input type="tel" id="login-phone" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                                <label for="login-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number (Optional)</label>
+                                <input type="tel" id="login-phone" name="login_phone" autocomplete="off" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                             </div>
                             <button id="member-login-btn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
                                 Login as Member
@@ -115,21 +115,21 @@
                         <h2 class="text-xl font-extrabold text-slate-900">Register Member</h2>
                         <span class="text-[11px] font-bold bg-teal-50 text-teal-800 px-2.5 py-0.5 rounded-full">New Account</span>
                     </div>
-                    <p class="text-xs text-slate-500 mb-5">Select your company to register. Your unique EAP access code is saved in the database and emailed separately.</p>
+                    <p class="text-xs text-slate-500 mb-5">Select your company to register. Your unique EAP access code is stored in the database and sent to your email before login.</p>
 
                     <form id="member-register-form" onsubmit="handleMemberRegister(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company</label>
+                            <label for="reg-company" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company</label>
                             <select id="reg-company" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                                 <option value="">Loading companies from database...</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                            <label for="reg-user-name" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
                             <input type="text" id="reg-user-name" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+                            <label for="reg-user-phone" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
                             <input type="tel" id="reg-user-phone" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                         </div>
                         <button id="member-reg-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition">
@@ -138,18 +138,18 @@
                     </form>
 
                     <div id="generated-id-box" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
-                        <div class="font-bold text-emerald-950">Member Registered!</div>
+                        <div class="font-bold text-emerald-950">Member Registered — Login Locked Until EAP Code Is Issued</div>
                         <div class="text-emerald-800 mt-1 text-xs">
                             Your Member ID: <span id="generated-userid-value" class="font-mono font-extrabold text-sm bg-white px-2.5 py-1 rounded-lg border border-emerald-200 ml-1"></span>
                         </div>
                         <p class="text-[11px] text-emerald-900 mt-1.5">
-                            Your unique EAP access code has been stored in the database and will be sent to you via email before login.
+                            Your unique EAP access code has been stored in the database and is not shown here. Copy it from the database and email it to the member to sign in.
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- SHOWN ONLY AFTER MEMBER LOGS IN -->
+            <!-- SHOWN ONLY AFTER MEMBER LOGS IN WITH ACCESS CODE -->
             <div id="member-logged-in-sections" class="hidden space-y-6">
                 <div id="active-member-profile" class="bg-gradient-to-r from-white via-white to-teal-50/50 p-5 sm:p-6 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4">
                     <div class="flex flex-wrap items-center gap-4">
@@ -950,11 +950,17 @@
                 });
                 const data = await res.json();
                 if (data.status === "ok" && data.user) {
+                    currentMember = null;
+                    memberBookings = [];
+                    localStorage.removeItem(MEMBER_SESSION_KEY);
+                    updateMemberUI();
+
                     document.getElementById("generated-userid-value").textContent = data.user.userId;
                     document.getElementById("generated-id-box").classList.remove("hidden");
                     document.getElementById("login-userid").value = data.user.userId;
                     document.getElementById("login-access-code").value = "";
-                    showToast(`Registered ${data.user.userId}. EAP code saved in database.`);
+                    document.getElementById("member-register-form").reset();
+                    showToast(`Created ${data.user.userId}. Copy EAP code from DB & email it before login.`);
                 } else {
                     showToast(data.message || "Registration failed.", "error");
                 }
@@ -970,12 +976,18 @@
         async function handleMemberLogin(e) {
             e.preventDefault();
             const btn = document.getElementById("member-login-btn");
-            btn.disabled = true;
-            btn.textContent = "Logging in...";
 
             const userId = document.getElementById("login-userid").value.trim().toUpperCase();
             const accessCode = document.getElementById("login-access-code").value.trim().toUpperCase();
             const phone = document.getElementById("login-phone").value.trim();
+
+            if (!userId || !accessCode) {
+                showToast("Please enter both your Member User ID and EAP Access Code.", "error");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = "Verifying EAP Code...";
 
             try {
                 const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&accessCode=${encodeURIComponent(accessCode)}&phone=${encodeURIComponent(phone)}`;
@@ -989,7 +1001,10 @@
                     await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
                     showToast(`Welcome, ${currentMember.name}`);
                 } else {
-                    showToast(data.message || "Invalid credentials or inactive account.", "error");
+                    currentMember = null;
+                    localStorage.removeItem(MEMBER_SESSION_KEY);
+                    updateMemberUI();
+                    showToast(data.message || "Invalid EAP access code or inactive account.", "error");
                 }
             } catch (err) {
                 console.error("Login failed:", err);
