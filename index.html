@@ -3,334 +3,488 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindBridge - Counseling Facilitator Platform (India)</title>
+    <title>MindBridge • Member, Counselor, EAP & India Hubs</title>
 
-    <!-- Tailwind CSS for styling -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Leaflet CSS & JS for Interactive Map -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-    <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
     <style>
-        #map { height: 480px; width: 100%; border-radius: 0.75rem; }
+        #map { height: 420px; width: 100%; border-radius: 0.875rem; z-index: 1; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-teal-100 selection:text-teal-900">
 
-    <!-- Header Navigation -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl transition-all duration-200 flex items-center gap-2.5">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-sm"></i>
+        <span id="toast-text"></span>
+    </div>
+
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap justify-between min-h-16 py-2 items-center gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="bg-teal-600 text-white p-2 rounded-xl flex items-center justify-center">
-                        <i class="fa-solid fa-brain text-xl"></i>
+            <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+                <button type="button" onclick="switchTab('member')" class="flex items-center gap-3 text-left group">
+                    <div class="bg-gradient-to-br from-teal-600 to-emerald-600 text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-sm group-hover:scale-[1.03] transition">
+                        <i class="fa-solid fa-brain text-lg"></i>
                     </div>
                     <div>
-                        <span class="text-xl font-bold bg-gradient-to-r from-teal-700 to-emerald-600 bg-clip-text text-transparent block leading-tight">MindBridge</span>
-                        <span class="text-[9px] text-slate-500 uppercase tracking-wider font-semibold block">India's Therapy Facilitator</span>
+                        <span class="text-lg font-extrabold tracking-tight text-slate-900 block leading-none">MindBridge</span>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-teal-700 mt-1 block">Workplace Care Hub</span>
                     </div>
-                </div>
+                </button>
 
-                <div class="flex flex-wrap items-center gap-2">
-                    <nav class="flex flex-wrap gap-1.5">
-                        <button onclick="switchTab('client')" id="tab-client" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-teal-700 bg-teal-50 transition">
-                            <i class="fa-solid fa-calendar-check mr-1.5"></i>Find a Counselor
-                        </button>
-                        <button onclick="switchTab('account')" id="tab-account" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                            <i class="fa-solid fa-user-check mr-1.5"></i>Login & Appointments
-                        </button>
-                        <button onclick="switchTab('map')" id="tab-map" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                            <i class="fa-solid fa-map-location-dot mr-1.5"></i>Therapy Map (India)
-                        </button>
-                        <button onclick="switchTab('counselor')" id="tab-counselor" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                            <i class="fa-solid fa-user-doctor mr-1.5"></i>Counselor Portal
-                        </button>
-                        <button onclick="switchTab('corporate')" id="tab-corporate" class="tab-btn px-3 py-2 rounded-lg font-medium text-xs sm:text-sm text-slate-600 hover:bg-slate-100 transition">
-                            <i class="fa-solid fa-building-user mr-1.5"></i>Corporate Benefits
-                        </button>
-                    </nav>
+                <nav aria-label="Primary Navigation" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+                    <button type="button" onclick="switchTab('member')" id="tab-member" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-teal-800 bg-teal-50 ring-1 ring-teal-200/80 transition">
+                        <i class="fa-solid fa-id-badge mr-1.5"></i>Member Portal
+                    </button>
+                    <button type="button" onclick="switchTab('counselor')" id="tab-counselor" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-user-doctor mr-1.5"></i>Counselor Portal
+                    </button>
+                    <button type="button" onclick="switchTab('eap')" id="tab-eap" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-building-user mr-1.5"></i>EAP Plan
+                    </button>
+                    <button type="button" onclick="switchTab('hubs')" id="tab-hubs" class="tab-btn whitespace-nowrap px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">
+                        <i class="fa-solid fa-map-location-dot mr-1.5"></i>India Hubs
+                    </button>
+                </nav>
 
-                    <div id="header-user-badge" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs">
-                        <span class="font-bold text-emerald-900" id="badge-userid"></span>
-                        <button onclick="logoutUser()" class="text-rose-600 hover:underline font-semibold">Logout</button>
-                    </div>
+                <div id="header-user-badge" class="hidden items-center gap-2.5 bg-emerald-50 border border-emerald-200/90 px-3 py-1.5 rounded-full text-xs">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="font-bold text-emerald-950" id="badge-userid"></span>
+                    <button type="button" onclick="logoutMember()" class="text-rose-600 hover:text-rose-700 font-semibold pl-1">Logout</button>
                 </div>
             </div>
         </div>
     </header>
 
-    <!-- Main Content Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow w-full">
 
-        <!-- TAB 1: CLIENT BOOKING HUB -->
-        <section id="sec-client" class="tab-content block">
-            <div class="mb-8 text-center md:text-left flex flex-col md:flex-row md:justify-between md:items-end gap-4">
-                <div>
-                    <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Support Tailored For You • भारत के लिए परामर्श</h1>
-                    <p class="text-slate-600 mt-1">Connect with verified Indian counselors specializing in student/exam stress, anxiety, relationship guidance, and personal growth.</p>
+        <!-- 1. MEMBER PORTAL -->
+        <section id="sec-member" class="tab-content block space-y-8">
+            <!-- Member Login & Register (Hidden once member logs in) -->
+            <div id="member-auth-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <h1 class="text-xl font-extrabold text-slate-900">Member Login</h1>
+                            <span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">6 Sessions Allowance</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-5">Sign in with your Member ID to view your bookings and choose a Counselor Hub slot.</p>
+
+                        <form id="member-login-form" onsubmit="handleMemberLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Member User ID</label>
+                                <input type="text" id="login-userid" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number (Optional)</label>
+                                <input type="tel" id="login-phone" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <button id="member-login-btn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-xl text-sm transition">
+                                Login as Member
+                            </button>
+                        </form>
+                    </div>
                 </div>
-                <div id="client-session-banner" class="bg-amber-50 border border-amber-200 rounded-lg px-4 py-2 text-xs text-amber-900 font-medium flex items-center gap-2">
-                    <i class="fa-solid fa-key"></i>
-                    <span>Please <button onclick="switchTab('account')" class="underline font-bold">Register or Login</button> with your User ID before booking.</span>
-                </div>
-            </div>
 
-            <!-- Filters -->
-            <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-8 flex flex-wrap gap-2 items-center">
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-2">Filter by Audience & Need:</span>
-                <button onclick="filterCounselors('all', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-900 text-white">All Counselors</button>
-                <button onclick="filterCounselors('Students (JEE/NEET)', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Students (JEE/NEET/Aspirants)</button>
-                <button onclick="filterCounselors('Teens', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Teens</button>
-                <button onclick="filterCounselors('Adult Women', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Adult Women</button>
-                <button onclick="filterCounselors('Adult Men', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Adult Men</button>
-                <button onclick="filterCounselors('Anxiety', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Anxiety & Stress</button>
-                <button onclick="filterCounselors('Life & Career', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Life & Career Guidance</button>
-                <button onclick="filterCounselors('Hindi', this)" class="filter-btn px-3 py-1.5 text-xs font-semibold rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">Hindi / Regional Languages</button>
-            </div>
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-xl font-extrabold text-slate-900">Register Member</h2>
+                        <span class="text-[11px] font-bold bg-teal-50 text-teal-800 px-2.5 py-0.5 rounded-full">New Account</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-5">Select your company from the database to register and get a Member ID.</p>
 
-            <!-- Counselor Cards Grid -->
-            <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </section>
-
-        <!-- TAB 2: REGISTER, LOGIN & MY APPOINTMENTS -->
-        <section id="sec-account" class="tab-content hidden">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-                <!-- Register Card -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <h2 class="text-xl font-extrabold text-slate-900 mb-1">New User Registration</h2>
-                    <p class="text-xs text-slate-500 mb-5">Select your company, enter your name and phone number to generate a Login User ID.</p>
-
-                    <form id="user-register-form" onsubmit="handleUserRegister(event)" class="space-y-4">
+                    <form id="member-register-form" onsubmit="handleMemberRegister(event)" class="space-y-4">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Company Name</label>
-                            <select id="reg-company" required class="w-full px-4 py-2 border rounded-lg text-sm bg-white focus:ring-2 focus:ring-teal-500 outline-none">
-                                <option value="">Loading companies...</option>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Company</label>
+                            <select id="reg-company" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                                <option value="">Loading companies from database...</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name</label>
-                            <input type="text" id="reg-user-name" required placeholder="e.g. Sushmita Rao" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name</label>
+                            <input type="text" id="reg-user-name" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number</label>
-                            <input type="tel" id="reg-user-phone" required placeholder="e.g. +91 98201 12345" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Phone Number</label>
+                            <input type="tel" id="reg-user-phone" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
                         </div>
-                        <button id="user-reg-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-                            Register & Generate User ID
+                        <button id="member-reg-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition">
+                            Register & Generate Member ID
                         </button>
                     </form>
 
                     <div id="generated-id-box" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm">
-                        <div class="font-bold text-emerald-900">Registration Successful!</div>
-                        <div class="text-emerald-800 mt-1">Your Login User ID is: <span id="generated-userid-value" class="font-mono font-extrabold text-base bg-white px-2 py-0.5 rounded border"></span></div>
-                    </div>
-                </div>
-
-                <!-- Login Card -->
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <h2 class="text-xl font-extrabold text-slate-900 mb-1">Login with User ID</h2>
-                        <p class="text-xs text-slate-500 mb-5">Sign in using your generated User ID to book sessions and view your appointments.</p>
-
-                        <form id="user-login-form" onsubmit="handleUserLogin(event)" class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">User ID</label>
-                                <input type="text" id="login-userid" required placeholder="e.g. MB-4821" class="w-full px-4 py-2 border rounded-lg text-sm font-mono uppercase focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Phone Number (Optional Verification)</label>
-                                <input type="tel" id="login-phone" placeholder="e.g. +91 98201 12345" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                            </div>
-                            <button id="user-login-btn" type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
-                                Login
-                            </button>
-                        </form>
-                    </div>
-
-                    <div id="active-user-profile" class="hidden mt-6 p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
-                        <div class="font-bold text-slate-900 text-sm">Active Session</div>
-                        <div><strong>User ID:</strong> <span id="prof-id" class="font-mono"></span></div>
-                        <div><strong>Name:</strong> <span id="prof-name"></span></div>
-                        <div><strong>Company:</strong> <span id="prof-company"></span></div>
+                        <div class="font-bold text-emerald-950">Member Registered!</div>
+                        <div class="text-emerald-800 mt-1 text-xs">
+                            Your Login ID: <span id="generated-userid-value" class="font-mono font-extrabold text-sm bg-white px-2.5 py-1 rounded-lg border border-emerald-200 ml-1"></span>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Booked Appointments List -->
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex justify-between items-center mb-4">
-                    <h3 class="text-lg font-extrabold text-slate-900">My Booked Appointments</h3>
-                    <button onclick="fetchMyAppointments()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
-                        <i class="fa-solid fa-rotate mr-1"></i>Refresh
-                    </button>
+            <!-- SHOWN ONLY AFTER MEMBER LOGS IN -->
+            <div id="member-logged-in-sections" class="hidden space-y-8">
+                <div id="active-member-profile" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="text-[11px] font-mono font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Active Member</span>
+                        <div><span class="text-slate-500">User ID:</span> <span id="prof-id" class="font-mono font-bold text-slate-900"></span></div>
+                        <div><span class="text-slate-500">Name:</span> <span id="prof-name" class="font-semibold text-slate-900"></span></div>
+                        <div><span class="text-slate-500">Company:</span> <span id="prof-company" class="font-semibold text-slate-900"></span></div>
+                    </div>
+                    <button type="button" onclick="logoutMember()" class="text-xs font-bold text-rose-600 hover:underline">Logout</button>
                 </div>
-                <div id="my-appointments-list" class="text-sm text-slate-500">
-                    Login with your User ID to view your booked appointments.
+
+                <!-- Member Bookings: Completed & Upcoming Status -->
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900">My Bookings (Upcoming & Completed)</h2>
+                            <p class="text-xs text-slate-500">Available sessions out of 6 and status of each booked slot.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="member-session-summary" class="text-xs font-mono font-bold bg-teal-50 text-teal-900 border border-teal-200 px-3 py-1.5 rounded-full">
+                                Available: 6 / 6 sessions
+                            </span>
+                            <button type="button" onclick="fetchMemberBookings()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3.5 py-2 rounded-xl font-semibold transition">
+                                <i class="fa-solid fa-rotate mr-1.5"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="border border-slate-200/80 rounded-xl p-4 bg-slate-50/50">
+                            <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>Upcoming Bookings
+                            </h3>
+                            <div id="upcoming-bookings-list" class="text-xs text-slate-500">
+                                No upcoming bookings yet.
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200/80 rounded-xl p-4 bg-slate-50/50">
+                            <h3 class="text-sm font-extrabold text-slate-900 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>Completed Bookings
+                            </h3>
+                            <div id="completed-bookings-list" class="text-xs text-slate-500">
+                                No completed bookings yet.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Counselor Hub -->
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-5">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="text-lg font-extrabold text-slate-900">Counselor Hub — Choose a Slot</h2>
+                            <p class="text-xs text-slate-500">Browse counselors and click an open slot to book.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input
+                                type="text"
+                                id="counselor-search"
+                                oninput="renderCounselors()"
+                                placeholder="Search counselor or specialty..."
+                                class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                            >
+                            <input
+                                type="text"
+                                id="counselor-city-filter"
+                                oninput="renderCounselors()"
+                                placeholder="Filter by city..."
+                                class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <div id="counselor-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 3: PATIENT GEOGRAPHIC MAP (INDIA METROS) -->
-        <section id="sec-map" class="tab-content hidden">
-            <div class="mb-6">
-                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Active Therapy Participation Map (India)</h1>
-                <p class="text-slate-600 mt-1">Real-time visualization of individuals actively receiving support across major Indian metropolitan hubs on MindBridge.</p>
+        <!-- 2. COUNSELOR PORTAL -->
+        <section id="sec-counselor" class="tab-content hidden space-y-6">
+            <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Counselor Portal</h2>
+                    <p id="counselor-portal-subtitle" class="text-slate-600 text-sm mt-1">Register a new counselor, sign in, add slots, and inspect bookings with status (Completed / Upcoming).</p>
+                </div>
+                <div class="flex items-center gap-2.5 bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                    <span id="counselor-session-tag" class="text-xs font-mono text-amber-700 font-semibold">Not signed in</span>
+                    <button type="button" id="th-logout-btn" onclick="logoutCounselor()" class="hidden text-xs text-rose-600 hover:underline font-bold">Sign Out</button>
+                </div>
+            </div>
+
+            <!-- SHOWN ONLY AFTER COUNSELOR LOGS IN -->
+            <div id="counselor-logged-in-sections" class="hidden space-y-6">
+                <!-- Counselor Profile Details -->
+                <div id="counselor-profile-card" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-0.5 rounded-full">
+                                Counselor Profile
+                            </span>
+                            <h3 id="th-prof-name" class="text-xl font-extrabold text-slate-900 pt-1"></h3>
+                            <p id="th-prof-meta" class="text-xs text-slate-500"></p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">Rate (15 Mins)</span>
+                            <span id="th-prof-rate" class="text-xl font-extrabold text-slate-900"></span>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Specialties & Languages</span>
+                        <div id="th-prof-specialties" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Bookings</span>
+                        <p id="th-total-count" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Upcoming Bookings</span>
+                        <p id="th-upcoming-count" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Completed Bookings</span>
+                        <p id="th-completed-count" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Submitted Availability Slots -->
+                <div id="counselor-submitted-slots-card" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Submitted Availability Slots</h3>
+                            <p class="text-xs text-slate-500">Open availability slots currently saved on your counselor account.</p>
+                        </div>
+                        <span id="counselor-slots-count" class="text-xs font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1 rounded-full">0 slots</span>
+                    </div>
+                    <div id="counselor-submitted-slots-list" class="flex flex-wrap gap-2 text-xs text-slate-500">
+                        No submitted availability slots yet.
+                    </div>
+                </div>
+
+                <!-- Booking Info Table -->
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-slate-900">Booking Info</h3>
+                            <p class="text-xs text-slate-500">Shows userid, username, company, slot, and status (Completed / Upcoming).</p>
+                        </div>
+                        <button type="button" onclick="fetchCounselorBookings()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-3.5 py-2 rounded-xl font-semibold transition">
+                            <i class="fa-solid fa-rotate mr-1.5"></i>Refresh Bookings
+                        </button>
+                    </div>
+                    <div id="counselor-bookings-list" class="text-sm text-slate-500">
+                        Loading booking info...
+                    </div>
+                </div>
+
+                <!-- Add Slots -->
+                <div id="counselor-add-slots-panel" class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm space-y-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Availability</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Add Slots</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block mb-1">Date</span>
+                            <input type="date" id="slot-date" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block mb-1">Start Time</span>
+                            <input type="time" id="slot-time" value="16:00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50">
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block mb-1">Duration</span>
+                            <select id="slot-count" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50">
+                                <option value="1">1 slot (15m)</option>
+                                <option value="2" selected>2 slots (30m)</option>
+                                <option value="3">3 slots (45m)</option>
+                                <option value="4">4 slots (60m)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="addCalendarSlots()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-calendar-plus mr-1.5"></i>Generate Slots Below
+                    </button>
+
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Slots to Add</label>
+                        <input type="text" id="slots-draft-input" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <button type="button" onclick="saveSlotsToLoggedInCounselor()" class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-plus mr-1.5"></i>Save Slots to Account
+                    </button>
+                </div>
+            </div>
+
+            <!-- Counselor Sign In & Register New Counselor (Hidden once counselor signs in) -->
+            <div id="counselor-unauth-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div id="counselor-signin-panel" class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-4 h-fit">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">Existing Counselor</span>
+                        <h3 class="text-lg font-extrabold text-slate-900 mt-2">Counselor Sign In</h3>
+                    </div>
+
+                    <form id="counselor-login-form" onsubmit="handleCounselorLogin(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Therapist ID</label>
+                            <input type="text" id="th-login-id" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs font-mono uppercase bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Passkey</label>
+                            <input type="password" id="th-login-key" required class="w-full px-3.5 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold py-2.5 rounded-xl transition">
+                            Sign In as Counselor
+                        </button>
+                    </form>
+
+                    <div id="th-generated-box" class="hidden text-xs bg-emerald-50 border border-emerald-200 text-emerald-950 p-3.5 rounded-xl space-y-1">
+                        <div class="font-bold">Counselor Registered</div>
+                        <div>Therapist ID: <strong id="th-generated-id" class="font-mono bg-white px-2 py-0.5 rounded border"></strong></div>
+                    </div>
+                </div>
+
+                <div id="counselor-register-panel" class="lg:col-span-7 bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full">New Counselor</span>
+                    <h3 class="text-lg font-extrabold text-slate-900 mt-2 mb-4">Register New Counselor</h3>
+
+                    <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Full Name & Credentials</label>
+                                <input type="text" id="reg-name" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Create Passkey</label>
+                                <input type="password" id="reg-passkey" required minlength="4" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Specialties & Languages</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-medium text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Students (JEE/NEET)" class="spec-check rounded text-teal-600"> Students (JEE/NEET)</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Teens" class="spec-check rounded text-teal-600"> Teens</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Adult Women" class="spec-check rounded text-teal-600"> Adult Women</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Adult Men" class="spec-check rounded text-teal-600"> Adult Men</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Anxiety" class="spec-check rounded text-teal-600"> Anxiety & Stress</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Life & Career" class="spec-check rounded text-teal-600"> Life & Career</label>
+                                <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" value="Hindi" class="spec-check rounded text-teal-600"> Counselor Daily Life</label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Fee per 15 Mins (₹)</label>
+                                <input type="number" id="reg-rate" required min="0" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">City / Base</label>
+                                <input type="text" id="reg-city" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Initial Slots (Comma Separated)</label>
+                            <input type="text" id="reg-slots" required class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-teal-500 outline-none">
+                        </div>
+
+                        <button id="register-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm transition">
+                            Register & Issue Therapist ID
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EAP PLAN: WELLNESS50 / WELLNESS100 PER COMPANY BASIS -->
+        <section id="sec-eap" class="tab-content hidden space-y-6">
+            <div class="bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 text-white p-7 sm:p-9 rounded-2xl shadow-sm">
+                <span class="px-3 py-1 bg-white/15 rounded-full text-[11px] font-bold uppercase tracking-wider">Employee Assistance Program</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold mt-3">EAP Plan Details (Per Company Basis)</h2>
+                <p class="text-teal-100 mt-2 text-sm leading-relaxed max-w-2xl">
+                    Partner companies configure <strong>WELLNESS50</strong> (50% company subsidy) or <strong>WELLNESS100</strong> (100% company coverage) for their members' sessions.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl border border-indigo-200 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono font-extrabold text-indigo-900 text-lg">WELLNESS50</span>
+                        <span class="text-xs bg-indigo-50 text-indigo-800 border border-indigo-200 px-2.5 py-1 rounded-full font-bold">50% Company Subsidy</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Assigned per partner company: the company covers 50% of the slot fee and the member pays the remaining 50% at booking.
+                    </p>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-teal-200 shadow-sm space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono font-extrabold text-teal-900 text-lg">WELLNESS100</span>
+                        <span class="text-xs bg-teal-50 text-teal-800 border border-teal-200 px-2.5 py-1 rounded-full font-bold">100% Company Covered</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Assigned per partner company: the company covers 100% of eligible session fees (₹0 payable by the member).
+                    </p>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/90 shadow-sm">
+                <h3 class="text-base font-extrabold text-slate-900 mb-3">Company Plan Directory</h3>
+                <div id="eap-company-plans" class="overflow-x-auto text-sm text-slate-500">
+                    Loading companies from database...
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. INDIA HUBS: MAP OF ACTIVE MEMBERS ACROSS INDIA -->
+        <section id="sec-hubs" class="tab-content hidden space-y-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">India Hubs</h2>
+                <p class="text-slate-600 text-sm mt-1">Active members across India mapped by city hub.</p>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200/90 shadow-sm">
                     <div id="map"></div>
                 </div>
-                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
                     <div>
-                        <h2 class="text-lg font-bold text-slate-900 mb-4">City Volume Metrics (India)</h2>
-                        <div id="city-list" class="space-y-4"></div>
+                        <h3 class="text-base font-extrabold text-slate-900 mb-4">Active Members by Hub</h3>
+                        <div id="city-list" class="space-y-3 text-sm text-slate-500">Loading hubs...</div>
                     </div>
-                    <div class="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-100 text-xs text-teal-800">
-                        <i class="fa-solid fa-circle-info mr-1"></i> Data updated daily. Patient identity, location, and records are kept confidential under the Mental Healthcare Act, 2017.
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TAB 4: COUNSELOR LOGIN, REGISTRATION & CALENDAR SLOT BUILDER -->
-        <section id="sec-counselor" class="tab-content hidden">
-            <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl border border-slate-200 shadow-sm space-y-6">
-                <div>
-                    <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Counselor Portal & Slot Calendar</h2>
-                    <p class="text-slate-600 text-sm">Sign in with your Therapist ID & passkey to add slots to your own schedule, or register a new counselor profile.</p>
-                </div>
-
-                <!-- Therapist Login Box -->
-                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
-                        <h3 class="text-sm font-bold text-slate-900">Therapist Login (Required to Add Slots)</h3>
-                        <div class="flex items-center gap-2">
-                            <span id="therapist-session-tag" class="text-xs font-mono text-amber-700">Not logged in</span>
-                            <button type="button" id="th-logout-btn" onclick="logoutTherapist()" class="hidden text-xs text-rose-600 hover:underline font-semibold">Logout</button>
-                        </div>
-                    </div>
-                    <form id="therapist-login-form" onsubmit="handleTherapistLogin(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        <input type="text" id="th-login-id" required placeholder="Therapist ID (e.g. TH-1042)" class="px-3 py-2 border rounded-lg text-xs font-mono uppercase bg-white">
-                        <input type="password" id="th-login-key" required placeholder="Passkey" class="px-3 py-2 border rounded-lg text-xs bg-white">
-                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-4 py-2 rounded-lg">Login as Therapist</button>
-                    </form>
-                    <div id="th-generated-box" class="hidden mt-3 text-xs bg-emerald-50 border border-emerald-200 text-emerald-900 p-3 rounded-lg">
-                        Registered! Save your Therapist ID: <strong id="th-generated-id" class="font-mono"></strong> and passkey to log in later.
-                    </div>
-                </div>
-
-                <!-- New Counselor Registration Form -->
-                <form id="register-form" onsubmit="handleCounselorRegister(event)" class="space-y-5 border-t pt-6">
-                    <h3 class="text-base font-bold text-slate-900">Register New Counselor</h3>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Full Name & Qualifications</label>
-                            <input type="text" id="reg-name" required placeholder="e.g. Dr. Priya Sharma, PhD" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Set Passkey</label>
-                            <input type="password" id="reg-passkey" required minlength="4" placeholder="Create a secret passkey" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Specialties, Languages & Focus Areas</label>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Students (JEE/NEET)" class="spec-check"> Students (JEE/NEET)</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Teens" class="spec-check"> Teens</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Adult Women" class="spec-check"> Adult Women</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Adult Men" class="spec-check"> Adult Men</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Anxiety" class="spec-check"> Anxiety & Stress</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Life & Career" class="spec-check"> Life & Career</label>
-                            <label class="flex items-center gap-2"><input type="checkbox" value="Hindi" class="spec-check"> Hindi / Regional</label>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Fee per 15 Mins (₹)</label>
-                            <input type="number" id="reg-rate" required min="0" placeholder="250" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Indian City / Base</label>
-                            <input type="text" id="reg-city" required placeholder="e.g. Mumbai, Delhi, Bengaluru" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                        </div>
-                    </div>
-
-                    <!-- Easy Calendar Slot Builder -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Calendar Slot Builder</label>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                            <div>
-                                <span class="text-[11px] text-slate-500 block mb-1">Select Date</span>
-                                <input type="date" id="slot-date" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
-                            </div>
-                            <div>
-                                <span class="text-[11px] text-slate-500 block mb-1">Start Time</span>
-                                <input type="time" id="slot-time" value="16:00" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
-                            </div>
-                            <div>
-                                <span class="text-[11px] text-slate-500 block mb-1">Consecutive 15m Slots</span>
-                                <select id="slot-count" class="w-full px-3 py-2 border rounded-lg text-xs bg-white">
-                                    <option value="1">1 slot (15m)</option>
-                                    <option value="2" selected>2 slots (30m total)</option>
-                                    <option value="3">3 slots (45m total)</option>
-                                    <option value="4">4 slots (60m total)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="flex flex-wrap gap-2">
-                            <button type="button" onclick="addCalendarSlots()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                                <i class="fa-solid fa-calendar-plus mr-1"></i>Add Slots from Calendar
-                            </button>
-                            <button type="button" onclick="saveSlotsToLoggedInTherapist()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                                <i class="fa-solid fa-lock mr-1"></i>Save Slots to My Therapist Account
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Available 15-Minute Slots (Comma separated)</label>
-                        <input type="text" id="reg-slots" required placeholder="2026-12-11 4:00 PM (15m), 2026-12-11 4:15 PM (15m)" class="w-full px-4 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-teal-500 outline-none">
-                    </div>
-
-                    <button id="register-btn" type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Register & Publish Inventory</button>
-                </form>
-            </div>
-        </section>
-
-        <!-- TAB 5: CORPORATE COUPONS & PARTNERSHIPS -->
-        <section id="sec-corporate" class="tab-content hidden">
-            <div class="max-w-4xl mx-auto space-y-8">
-                <div class="bg-gradient-to-r from-teal-800 to-emerald-900 text-white p-8 rounded-2xl shadow-lg">
-                    <span class="px-3 py-1 bg-white/20 rounded-full text-xs font-bold uppercase tracking-wider">Employee Assistance Program (EAP) • India</span>
-                    <h2 class="text-3xl font-extrabold mt-3">Corporate Wellness & Mental Health Benefits</h2>
-                    <p class="text-teal-100 mt-2 text-sm leading-relaxed max-w-2xl">Empowering employees across Indian enterprises. Partnered organizations cover or subsidize therapy sessions. Input your Indian corporate redemption code when scheduling any 15-minute or full session.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-xl border border-slate-200">
-                    <h3 class="text-lg font-bold text-slate-900 mb-4">Active Corporate EAP Coupons (India)</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="border border-dashed border-teal-500 bg-teal-50/50 p-4 rounded-xl flex justify-between items-center">
-                            <div>
-                                <span class="font-mono font-bold text-teal-800 text-lg">CORP100</span>
-                                <p class="text-xs text-slate-600">100% Indian Enterprise EAP Cover (₹0 Session Cost)</p>
-                            </div>
-                            <span class="text-xs bg-teal-600 text-white px-2.5 py-1 rounded-md font-semibold">Active</span>
-                        </div>
-                        <div class="border border-dashed border-indigo-500 bg-indigo-50/50 p-4 rounded-xl flex justify-between items-center">
-                            <div>
-                                <span class="font-mono font-bold text-indigo-800 text-lg">WELLNESS50</span>
-                                <p class="text-xs text-slate-600">50% Subsidy (50% Off any slot)</p>
-                            </div>
-                            <span class="text-xs bg-indigo-600 text-white px-2.5 py-1 rounded-md font-semibold">Active</span>
-                        </div>
+                    <div class="mt-6 p-3.5 bg-teal-50 rounded-xl border border-teal-100 text-xs text-teal-900 leading-relaxed">
+                        <i class="fa-solid fa-shield-halved mr-1.5 text-teal-700"></i>
+                        City counts show aggregate active members across India hubs while keeping individual sessions private.
                     </div>
                 </div>
             </div>
@@ -339,308 +493,455 @@
     </main>
 
     <!-- BOOKING MODAL -->
-    <div id="booking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div class="flex justify-between items-center border-b pb-3">
-                <h3 class="text-lg font-bold text-slate-900">Confirm Appointment</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+    <div id="booking-modal" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-extrabold text-slate-900">Confirm Session Slot</h3>
+                <button type="button" onclick="closeModal()" aria-label="Close booking modal" class="text-slate-400 hover:text-slate-700 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
             </div>
 
-            <div id="modal-summary" class="bg-slate-50 p-4 rounded-xl text-sm space-y-1"></div>
+            <div id="modal-summary" class="bg-slate-50 border border-slate-200/70 p-4 rounded-xl text-xs sm:text-sm space-y-1.5"></div>
 
             <div class="space-y-2">
-                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Corporate Promo Code / EAP Code</label>
-                <div class="flex gap-2">
-                    <input type="text" id="coupon-code" placeholder="e.g. CORP100" class="flex-grow px-3 py-2 border rounded-lg text-sm font-mono uppercase outline-none focus:ring-2 focus:ring-teal-500">
-                    <button type="button" onclick="applyCoupon()" class="bg-slate-800 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">Apply</button>
+                <div class="flex items-center justify-between gap-2">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">Company EAP Plan Code</label>
+                    <div class="flex gap-1.5">
+                        <button type="button" onclick="quickApplyCoupon('WELLNESS50')" class="text-[11px] font-mono font-bold bg-indigo-50 text-indigo-800 hover:bg-indigo-100 px-2 py-0.5 rounded border border-indigo-200 transition">WELLNESS50</button>
+                        <button type="button" onclick="quickApplyCoupon('WELLNESS100')" class="text-[11px] font-mono font-bold bg-teal-50 text-teal-800 hover:bg-teal-100 px-2 py-0.5 rounded border border-teal-200 transition">WELLNESS100</button>
+                    </div>
                 </div>
-                <p id="coupon-message" class="text-xs font-medium hidden"></p>
+                <div class="flex gap-2">
+                    <input type="text" id="coupon-code" class="flex-grow px-3.5 py-2 border border-slate-200 rounded-xl text-sm font-mono uppercase focus:ring-2 focus:ring-teal-500 outline-none">
+                    <button type="button" onclick="applyCoupon()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-semibold transition">Apply</button>
+                </div>
+                <p id="coupon-message" class="text-xs font-semibold hidden"></p>
             </div>
 
-            <div class="border-t pt-4 flex justify-between items-center">
+            <div class="border-t border-slate-100 pt-4 flex justify-between items-center">
                 <div>
-                    <span class="text-xs text-slate-500 block">Total Payable</span>
+                    <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-400 block">Total Payable</span>
                     <span id="final-price" class="text-2xl font-extrabold text-slate-900">₹0</span>
                 </div>
-                <button id="confirm-booking-btn" onclick="confirmBooking()" class="bg-teal-600 hover:bg-teal-700 text-white px-6 py-2.5 rounded-xl font-bold text-sm shadow-md transition">Confirm Booking</button>
+                <button id="confirm-booking-btn" type="button" onclick="confirmBooking()" class="bg-teal-600 hover:bg-teal-700 text-white px-5 py-2.5 rounded-xl font-bold text-sm shadow-sm transition">
+                    Confirm Booking
+                </button>
             </div>
         </div>
     </div>
 
     <script>
         const GOOGLE_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbxjXuwLqBJlD8xnwk4Id3YoeQf7vOJxctZtzmaU1Hc1_hk09HinYORIqJ5ZCA-f9sX-/exec";
-        const SESSION_KEY = "mindbridge_logged_user";
-        const THERAPIST_SESSION_KEY = "mindbridge_logged_therapist";
+        const MEMBER_SESSION_KEY = "mindbridge_logged_user";
+        const COUNSELOR_SESSION_KEY = "mindbridge_logged_therapist";
+        const MAX_SESSIONS = 6;
 
-        let currentUser = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        let currentTherapist = JSON.parse(localStorage.getItem(THERAPIST_SESSION_KEY) || "null");
-        let myBookings = [];
-
-        let counselors = [
-            {
-                id: 1,
-                name: "Dr. Priya Sharma, PhD",
-                title: "Clinical Psychologist & Student Counselor",
-                tags: ["Students (JEE/NEET)", "Teens", "Anxiety", "Hindi"],
-                rate15Min: 250,
-                city: "Mumbai",
-                rating: "4.9",
-                slots: ["Today 4:00 PM (15m)", "Today 4:15 PM (15m)", "Tomorrow 11:00 AM (15m)"]
-            },
-            {
-                id: 2,
-                name: "Rohan Kulkarni, M.Sc.",
-                title: "Counseling Psychologist & Career Coach",
-                tags: ["Life & Career", "Adult Men", "Anxiety"],
-                rate15Min: 300,
-                city: "Bengaluru",
-                rating: "4.8",
-                slots: ["Today 6:00 PM (15m)", "Tomorrow 5:30 PM (15m)"]
-            },
-            {
-                id: 3,
-                name: "Ananya Verma, M.Phil",
-                title: "Therapist for Women & Young Adults",
-                tags: ["Adult Women", "Teens", "Hindi"],
-                rate15Min: 275,
-                city: "Delhi NCR",
-                rating: "4.9",
-                slots: ["Today 2:30 PM (15m)", "Tomorrow 1:00 PM (15m)"]
-            }
+        // Examples of active members across India hubs
+        const INDIA_HUB_EXAMPLES = [
+            { name: "Mumbai", lat: 19.076, lng: 72.8777, users: 1450 },
+            { name: "Bengaluru", lat: 12.9716, lng: 77.5946, users: 1820 },
+            { name: "Delhi NCR", lat: 28.6139, lng: 77.209, users: 1290 },
+            { name: "Hyderabad", lat: 17.385, lng: 78.4867, users: 940 },
+            { name: "Chennai", lat: 13.0827, lng: 80.2707, users: 780 },
+            { name: "Pune", lat: 18.5204, lng: 73.8567, users: 860 }
         ];
 
-        const metroCities = [
-            { name: "Mumbai", lat: 19.0760, lng: 72.8777, users: 1420 },
-            { name: "Delhi NCR", lat: 28.6139, lng: 77.2090, users: 1680 },
-            { name: "Bengaluru", lat: 12.9716, lng: 77.5946, users: 1290 },
-            { name: "Hyderabad", lat: 17.3850, lng: 78.4867, users: 840 },
-            { name: "Chennai", lat: 13.0827, lng: 80.2707, users: 760 },
-            { name: "Pune", lat: 18.5204, lng: 73.8567, users: 690 }
-        ];
-
-        let activeFilter = "all";
+        let currentMember = JSON.parse(localStorage.getItem(MEMBER_SESSION_KEY) || "null");
+        let currentCounselor = JSON.parse(localStorage.getItem(COUNSELOR_SESSION_KEY) || "null");
+        let memberBookings = [];
+        let counselorBookings = [];
+        let counselors = [];
+        let companiesList = [];
+        let hubCities = [];
         let selectedBooking = null;
         let discountMultiplier = 1;
+        let toastTimer = null;
         let mapInstance = null;
+
+        function escapeJsSingle(str) {
+            return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        }
+
+        function escapeHtmlAttr(str) {
+            return String(str).replace(/"/g, "&quot;");
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, type = "success") {
+            const el = document.getElementById("toast");
+            const icon = document.getElementById("toast-icon");
+            const text = document.getElementById("toast-text");
+            if (!el || !icon || !text) return;
+
+            text.textContent = message;
+            if (type === "error") {
+                el.className = "fixed bottom-5 right-5 z-[60] max-w-sm rounded-xl border border-rose-200 bg-rose-50 text-rose-950 px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2.5";
+                icon.className = "fa-solid fa-circle-exclamation text-rose-600 text-sm";
+            } else {
+                el.className = "fixed bottom-5 right-5 z-[60] max-w-sm rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-950 px-4 py-3 text-xs font-semibold shadow-xl flex items-center gap-2.5";
+                icon.className = "fa-solid fa-circle-check text-emerald-600 text-sm";
+            }
+
+            el.classList.remove("hidden");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add("hidden"), 3600);
+        }
 
         function isApiConfigured() {
             return Boolean(GOOGLE_SHEET_API_URL) && GOOGLE_SHEET_API_URL.startsWith("https://script.google.com/macros/s/");
         }
 
-        function updateAuthUI() {
-            const badge = document.getElementById("header-user-badge");
-            const banner = document.getElementById("client-session-banner");
-            const profBox = document.getElementById("active-user-profile");
+        function getRemainingSessions() {
+            return Math.max(0, MAX_SESSIONS - memberBookings.length);
+        }
 
-            if (currentUser && currentUser.userId) {
+        function getCompanyPlanCode(companyName) {
+            const name = String(companyName || "").trim();
+            if (!name) return "WELLNESS50";
+            let sum = 0;
+            for (let i = 0; i < name.length; i++) sum += name.charCodeAt(i);
+            return sum % 2 === 0 ? "WELLNESS100" : "WELLNESS50";
+        }
+
+        function renderEapCompanyDirectory() {
+            const box = document.getElementById("eap-company-plans");
+            if (!box) return;
+            if (!companiesList.length) {
+                box.innerHTML = `<p class="text-xs text-slate-500">No partner companies found in the database yet.</p>`;
+                return;
+            }
+            box.innerHTML = `
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
+                            <th class="py-2 pr-4">Company</th>
+                            <th class="py-2 pr-4">Assigned Plan</th>
+                            <th class="py-2">Coverage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${companiesList.map(c => {
+                            const code = getCompanyPlanCode(c);
+                            const is100 = code === "WELLNESS100";
+                            return `
+                                <tr class="border-b border-slate-100 last:border-0">
+                                    <td class="py-2.5 pr-4 font-bold text-slate-900">${escapeHtml(c)}</td>
+                                    <td class="py-2.5 pr-4 font-mono font-bold ${is100 ? "text-teal-800" : "text-indigo-800"}">${code}</td>
+                                    <td class="py-2.5 text-slate-600">${is100 ? "100% Company Covered" : "50% Company Subsidy"}</td>
+                                </tr>
+                            `;
+                        }).join("")}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function updateMemberUI() {
+            const badge = document.getElementById("header-user-badge");
+            const authGrid = document.getElementById("member-auth-grid");
+            const loggedInSections = document.getElementById("member-logged-in-sections");
+            const grid = document.getElementById("counselor-grid");
+
+            const isLoggedIn = Boolean(currentMember && currentMember.userId);
+            if (isLoggedIn) {
                 badge.classList.remove("hidden");
                 badge.classList.add("flex");
-                document.getElementById("badge-userid").textContent = `${currentUser.userId} • ${currentUser.name}`;
-
-                banner.className = "bg-emerald-50 border border-emerald-200 rounded-lg px-4 py-2 text-xs text-emerald-900 font-medium flex items-center gap-2";
-                banner.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>Logged in as <strong>${currentUser.name}</strong> (${currentUser.userId}) — ${currentUser.company}</span>`;
-
-                profBox.classList.remove("hidden");
-                document.getElementById("prof-id").textContent = currentUser.userId;
-                document.getElementById("prof-name").textContent = currentUser.name;
-                document.getElementById("prof-company").textContent = currentUser.company;
+                document.getElementById("badge-userid").textContent = `${currentMember.userId} • ${currentMember.name}`;
+                if (authGrid) authGrid.classList.add("hidden");
+                if (loggedInSections) loggedInSections.classList.remove("hidden");
+                document.getElementById("prof-id").textContent = currentMember.userId;
+                document.getElementById("prof-name").textContent = currentMember.name;
+                document.getElementById("prof-company").textContent = currentMember.company;
+                if (grid) grid.classList.remove("hidden");
             } else {
                 badge.classList.add("hidden");
                 badge.classList.remove("flex");
-                banner.className = "bg-amber-50 border border-amber-200 rounded-lg px-4 py-2 text-xs text-amber-900 font-medium flex items-center gap-2";
-                banner.innerHTML = `<i class="fa-solid fa-key"></i><span>Please <button onclick="switchTab('account')" class="underline font-bold">Register or Login</button> with your User ID before booking.</span>`;
-                profBox.classList.add("hidden");
+                if (authGrid) authGrid.classList.remove("hidden");
+                if (loggedInSections) loggedInSections.classList.add("hidden");
+                counselors = [];
+                if (grid) {
+                    grid.classList.add("hidden");
+                    grid.innerHTML = "";
+                }
+            }
+
+            const summaryEl = document.getElementById("member-session-summary");
+            if (summaryEl) {
+                summaryEl.textContent = `Available: ${getRemainingSessions()} / ${MAX_SESSIONS} sessions`;
             }
         }
 
-        function updateTherapistUI() {
-            const tag = document.getElementById("therapist-session-tag");
+        function updateCounselorCounts() {
+            const completed = counselorBookings.filter(b => String(b.status || "").toLowerCase() === "completed").length;
+            const upcoming = counselorBookings.filter(b => String(b.status || "").toLowerCase() !== "completed").length;
+            document.getElementById("th-total-count").textContent = String(counselorBookings.length);
+            document.getElementById("th-upcoming-count").textContent = String(upcoming);
+            document.getElementById("th-completed-count").textContent = String(completed);
+        }
+
+        function renderCounselorProfile() {
+            const nameEl = document.getElementById("th-prof-name");
+            const metaEl = document.getElementById("th-prof-meta");
+            const rateEl = document.getElementById("th-prof-rate");
+            const specEl = document.getElementById("th-prof-specialties");
+            if (!nameEl || !metaEl || !rateEl || !specEl) return;
+
+            if (!currentCounselor || !currentCounselor.therapistId) {
+                nameEl.textContent = "";
+                metaEl.textContent = "";
+                rateEl.textContent = "";
+                specEl.innerHTML = "";
+                return;
+            }
+
+            const displayName = currentCounselor.name || currentCounselor.therapistId;
+            const metaParts = [
+                `Therapist ID: ${currentCounselor.therapistId}`,
+                currentCounselor.city ? `City: ${currentCounselor.city}` : "",
+                currentCounselor.title ? `Role: ${currentCounselor.title}` : ""
+            ].filter(Boolean);
+
+            nameEl.textContent = displayName;
+            metaEl.textContent = metaParts.join(" • ");
+            rateEl.textContent = `₹${Number(currentCounselor.rate15Min) || 0}`;
+
+            const specs = Array.isArray(currentCounselor.tags) ? currentCounselor.tags.filter(Boolean) : [];
+            if (!specs.length) {
+                specEl.innerHTML = `<span class="text-xs text-slate-400">No specialties listed.</span>`;
+            } else {
+                specEl.innerHTML = specs.map(tag => `
+                    <span class="text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200/80 px-3 py-1 rounded-full">
+                        ${escapeHtml(tag)}
+                    </span>
+                `).join("");
+            }
+        }
+
+        function renderSubmittedCounselorSlots() {
+            const card = document.getElementById("counselor-submitted-slots-card");
+            const listEl = document.getElementById("counselor-submitted-slots-list");
+            const countEl = document.getElementById("counselor-slots-count");
+            if (!card || !listEl || !countEl) return;
+
+            const isSignedIn = Boolean(currentCounselor && currentCounselor.therapistId);
+            if (!isSignedIn) {
+                listEl.innerHTML = "";
+                countEl.textContent = "0 slots";
+                return;
+            }
+
+            const slots = Array.isArray(currentCounselor.slots) ? currentCounselor.slots.filter(Boolean) : [];
+            countEl.textContent = `${slots.length} ${slots.length === 1 ? "slot" : "slots"}`;
+
+            if (!slots.length) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500">No submitted availability slots yet. Use Add Slots below to publish your availability.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = slots.map(slot => `
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                    <i class="fa-regular fa-clock text-emerald-700"></i>
+                    ${escapeHtml(slot)}
+                </span>
+            `).join("");
+        }
+
+        function updateCounselorUI() {
+            const tag = document.getElementById("counselor-session-tag");
             const logoutBtn = document.getElementById("th-logout-btn");
+            const subtitle = document.getElementById("counselor-portal-subtitle");
+            const unauthGrid = document.getElementById("counselor-unauth-grid");
+            const loggedInSections = document.getElementById("counselor-logged-in-sections");
             if (!tag) return;
 
-            if (currentTherapist && currentTherapist.therapistId) {
+            const isSignedIn = Boolean(currentCounselor && currentCounselor.therapistId);
+            if (isSignedIn) {
                 tag.className = "text-xs font-mono text-emerald-700 font-bold";
-                tag.textContent = `Logged in: ${currentTherapist.therapistId} (${currentTherapist.name})`;
-                if (logoutBtn) logoutBtn.classList.remove("hidden");
+                tag.textContent = `Signed in: ${currentCounselor.therapistId}`;
+                logoutBtn.classList.remove("hidden");
+                if (subtitle) {
+                    subtitle.textContent = "View your profile and submitted slots, add availability slots, and inspect bookings (Completed / Upcoming).";
+                }
+                if (unauthGrid) unauthGrid.classList.add("hidden");
+                if (loggedInSections) loggedInSections.classList.remove("hidden");
             } else {
-                tag.className = "text-xs font-mono text-amber-700";
-                tag.textContent = "Not logged in";
-                if (logoutBtn) logoutBtn.classList.add("hidden");
+                tag.className = "text-xs font-mono text-amber-700 font-semibold";
+                tag.textContent = "Not signed in";
+                logoutBtn.classList.add("hidden");
+                if (subtitle) {
+                    subtitle.textContent = "Register a new counselor, sign in, add slots, and inspect bookings with status (Completed / Upcoming).";
+                }
+                if (unauthGrid) unauthGrid.classList.remove("hidden");
+                if (loggedInSections) loggedInSections.classList.add("hidden");
             }
+
+            renderCounselorProfile();
+            renderSubmittedCounselorSlots();
         }
 
-        function logoutTherapist() {
-            currentTherapist = null;
-            localStorage.removeItem(THERAPIST_SESSION_KEY);
-            updateTherapistUI();
+        function logoutCounselor() {
+            currentCounselor = null;
+            counselorBookings = [];
+            localStorage.removeItem(COUNSELOR_SESSION_KEY);
+            updateCounselorUI();
+            updateCounselorCounts();
+            renderCounselorBookings();
+            showToast("Signed out.");
         }
 
-        function logoutUser() {
-            currentUser = null;
-            myBookings = [];
-            localStorage.removeItem(SESSION_KEY);
-            updateAuthUI();
-            renderMyAppointments();
+        function logoutMember() {
+            currentMember = null;
+            memberBookings = [];
+            counselors = [];
+            localStorage.removeItem(MEMBER_SESSION_KEY);
+            updateMemberUI();
+            renderMemberBookings();
+            showToast("Signed out.");
         }
 
         async function loadCompaniesFromSheet() {
             const selectEl = document.getElementById("reg-company");
             if (!selectEl) return;
 
-            const fallbackCompanies = [
-                "Axis Bank", "Bajaj Finserv", "Flipkart", "HCLTech",
-                "HDFC Bank", "ICICI Bank", "Infosys", "Larsen & Toubro (L&T)",
-                "Mahindra Group", "Reliance Industries", "Swiggy",
-                "Tata Consultancy Services (TCS)", "Tech Mahindra", "Wipro", "Zomato"
-            ];
+            selectEl.innerHTML = `<option value="">Loading companies from database...</option>`;
 
-            let list = fallbackCompanies;
-            if (isApiConfigured()) {
-                try {
-                    const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getCompanies`);
-                    const data = await res.json();
-                    if (data.status === "ok" && Array.isArray(data.companies) && data.companies.length > 0) {
-                        list = data.companies;
-                    }
-                } catch (err) {
-                    console.warn("Using fallback company list:", err);
-                }
+            if (!isApiConfigured()) {
+                selectEl.innerHTML = `<option value="">-- Database URL not configured --</option>`;
+                return;
             }
 
-            selectEl.innerHTML =
-                `<option value="">-- Select Company --</option>` +
-                list.map(c => `<option value="${c.replace(/"/g, "&quot;")}">${c}</option>`).join("");
+            try {
+                const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getCompanies`);
+                const data = await res.json();
+                const list = (data.status === "ok" && Array.isArray(data.companies)) ? data.companies : [];
+                companiesList = list;
+                renderEapCompanyDirectory();
+
+                if (!list.length) {
+                    selectEl.innerHTML = `<option value="">-- No companies found in database --</option>`;
+                    return;
+                }
+
+                selectEl.innerHTML =
+                    `<option value="">-- Select Company --</option>` +
+                    list.map(c => `<option value="${escapeHtmlAttr(c)}">${escapeHtml(c)}</option>`).join("");
+            } catch (err) {
+                console.error("Failed to load companies:", err);
+                selectEl.innerHTML = `<option value="">-- Unable to load companies --</option>`;
+            }
         }
 
-        async function handleUserRegister(e) {
+        async function handleMemberRegister(e) {
             e.preventDefault();
-            const btn = document.getElementById("user-reg-btn");
+            const btn = document.getElementById("member-reg-btn");
             btn.disabled = true;
-            btn.textContent = "Generating ID...";
+            btn.textContent = "Registering...";
 
             const company = document.getElementById("reg-company").value;
             const name = document.getElementById("reg-user-name").value.trim();
             const phone = document.getElementById("reg-user-phone").value.trim();
 
-            let createdUser = {
-                userId: "MB-" + Math.floor(1000 + Math.random() * 9000),
-                name,
-                phone,
-                company
-            };
-
-            if (isApiConfigured()) {
-                try {
-                    const res = await fetch(GOOGLE_SHEET_API_URL, {
-                        method: "POST",
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: JSON.stringify({ action: "registerUser", name, phone, company })
-                    });
-                    const data = await res.json();
-                    if (data.status === "ok" && data.user) {
-                        createdUser = data.user;
-                    }
-                } catch (err) {
-                    console.warn("Offline fallback registration:", err);
+            try {
+                const res = await fetch(GOOGLE_SHEET_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "registerUser", name, phone, company })
+                });
+                const data = await res.json();
+                if (data.status === "ok" && data.user) {
+                    currentMember = data.user;
+                    localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(currentMember));
+                    document.getElementById("generated-userid-value").textContent = currentMember.userId;
+                    document.getElementById("generated-id-box").classList.remove("hidden");
+                    document.getElementById("login-userid").value = currentMember.userId;
+                    updateMemberUI();
+                    await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
+                    showToast(`Registered ${currentMember.userId}`);
+                } else {
+                    showToast(data.message || "Registration failed.", "error");
                 }
+            } catch (err) {
+                console.error("Registration failed:", err);
+                showToast("Could not register member.", "error");
             }
 
-            currentUser = createdUser;
-            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-            document.getElementById("generated-userid-value").textContent = currentUser.userId;
-            document.getElementById("generated-id-box").classList.remove("hidden");
-            document.getElementById("login-userid").value = currentUser.userId;
-
-            updateAuthUI();
-            await fetchMyAppointments();
             btn.disabled = false;
-            btn.textContent = "Register & Generate User ID";
+            btn.textContent = "Register & Generate Member ID";
         }
 
-        async function handleUserLogin(e) {
+        async function handleMemberLogin(e) {
             e.preventDefault();
-            const btn = document.getElementById("user-login-btn");
+            const btn = document.getElementById("member-login-btn");
             btn.disabled = true;
             btn.textContent = "Logging in...";
 
             const userId = document.getElementById("login-userid").value.trim().toUpperCase();
             const phone = document.getElementById("login-phone").value.trim();
 
-            if (isApiConfigured()) {
-                try {
-                    const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&phone=${encodeURIComponent(phone)}`;
-                    const res = await fetch(url);
-                    const data = await res.json();
-                    if (data.status === "ok" && data.user) {
-                        currentUser = data.user;
-                        localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-                        updateAuthUI();
-                        await fetchMyAppointments();
-                        btn.disabled = false;
-                        btn.textContent = "Login";
-                        return;
-                    } else {
-                        alert(data.message || "User ID not found.");
-                        btn.disabled = false;
-                        btn.textContent = "Login";
-                        return;
-                    }
-                } catch (err) {
-                    console.warn("Login fallback:", err);
+            try {
+                const url = `${GOOGLE_SHEET_API_URL}?action=loginUser&userId=${encodeURIComponent(userId)}&phone=${encodeURIComponent(phone)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                if (data.status === "ok" && data.user) {
+                    currentMember = data.user;
+                    localStorage.setItem(MEMBER_SESSION_KEY, JSON.stringify(currentMember));
+                    updateMemberUI();
+                    await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
+                    showToast(`Welcome, ${currentMember.name}`);
+                } else {
+                    showToast(data.message || "User ID not found.", "error");
                 }
+            } catch (err) {
+                console.error("Login failed:", err);
+                showToast("Could not verify member login.", "error");
             }
 
-            currentUser = {
-                userId,
-                name: currentUser?.userId === userId ? currentUser.name : "Member",
-                phone,
-                company: currentUser?.userId === userId ? currentUser.company : "Partnered Company"
-            };
-            localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
-            updateAuthUI();
-            renderMyAppointments();
             btn.disabled = false;
-            btn.textContent = "Login";
+            btn.textContent = "Login as Member";
         }
 
-        async function handleTherapistLogin(e) {
+        async function handleCounselorLogin(e) {
             e.preventDefault();
             const therapistId = document.getElementById("th-login-id").value.trim().toUpperCase();
             const passkey = document.getElementById("th-login-key").value.trim();
-
-            if (!isApiConfigured()) {
-                alert("API is not configured.");
-                return;
-            }
 
             const url = `${GOOGLE_SHEET_API_URL}?action=loginCounselor&therapistId=${encodeURIComponent(therapistId)}&passkey=${encodeURIComponent(passkey)}`;
             const res = await fetch(url);
             const data = await res.json();
 
             if (data.status !== "ok" || !data.counselor) {
-                alert(data.message || "Invalid Therapist ID or passkey.");
+                showToast(data.message || "Invalid Therapist ID or passkey.", "error");
                 return;
             }
 
-            currentTherapist = { ...data.counselor, passkey };
-            localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
-            updateTherapistUI();
-            alert(`Logged in as ${currentTherapist.name} (${currentTherapist.therapistId}).`);
+            currentCounselor = { ...data.counselor, passkey };
+            localStorage.setItem(COUNSELOR_SESSION_KEY, JSON.stringify(currentCounselor));
+            updateCounselorUI();
+            await fetchCounselorBookings();
+            showToast(`Signed in as ${currentCounselor.therapistId}`);
         }
 
-        async function saveSlotsToLoggedInTherapist() {
-            if (!currentTherapist || !currentTherapist.therapistId || !currentTherapist.passkey) {
-                alert("Please log in as a therapist first so slots are only added to your own schedule.");
+        async function saveSlotsToLoggedInCounselor() {
+            if (!currentCounselor || !currentCounselor.therapistId || !currentCounselor.passkey) {
+                showToast("Sign in as a counselor first to add slots.", "error");
                 return;
             }
 
-            const slotsArray = document.getElementById("reg-slots").value
+            const slotsArray = document.getElementById("slots-draft-input").value
                 .split(",")
                 .map(s => s.trim())
                 .filter(Boolean);
 
             if (!slotsArray.length) {
-                alert("Add or enter at least one slot first.");
+                showToast("Generate or enter at least one slot first.", "error");
                 return;
             }
 
@@ -649,81 +950,201 @@
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify({
                     action: "addCounselorSlots",
-                    therapistId: currentTherapist.therapistId,
-                    passkey: currentTherapist.passkey,
+                    therapistId: currentCounselor.therapistId,
+                    passkey: currentCounselor.passkey,
                     slots: slotsArray
                 })
             });
             const data = await res.json();
 
             if (data.status !== "ok") {
-                alert(data.message || "Could not update your slots.");
+                showToast(data.message || "Could not add slots.", "error");
                 return;
             }
 
-            currentTherapist.slots = data.slots || slotsArray;
-            localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
-            document.getElementById("reg-slots").value = "";
-            await loadCounselorsFromSheet();
-            alert(`Slots saved to ${currentTherapist.name} (${currentTherapist.therapistId}).`);
+            currentCounselor.slots = data.slots || Array.from(new Set([...(currentCounselor.slots || []), ...slotsArray]));
+            localStorage.setItem(COUNSELOR_SESSION_KEY, JSON.stringify(currentCounselor));
+            document.getElementById("slots-draft-input").value = "";
+            renderSubmittedCounselorSlots();
+            if (currentMember?.userId) await loadCounselorsFromSheet();
+            showToast(`Added ${slotsArray.length} slot(s)`);
         }
 
-        async function fetchMyAppointments() {
-            if (!currentUser || !currentUser.userId) {
-                renderMyAppointments();
+        async function markCompleted(bookingId) {
+            if (!bookingId || !isApiConfigured()) return;
+            const res = await fetch(GOOGLE_SHEET_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "markBookingCompleted", bookingId })
+            });
+            const data = await res.json();
+            if (data.status === "ok") {
+                showToast("Marked as Completed.");
+                await fetchCounselorBookings();
+            }
+        }
+
+        async function fetchCounselorBookings() {
+            if (!currentCounselor || !currentCounselor.therapistId) {
+                counselorBookings = [];
+                updateCounselorCounts();
+                renderCounselorProfile();
+                renderSubmittedCounselorSlots();
+                renderCounselorBookings();
                 return;
             }
+
             if (isApiConfigured()) {
                 try {
-                    const url = `${GOOGLE_SHEET_API_URL}?action=getUserBookings&userId=${encodeURIComponent(currentUser.userId)}`;
-                    const res = await fetch(url);
+                    const params = new URLSearchParams({
+                        action: "getCounselorBookings",
+                        therapistId: currentCounselor.therapistId,
+                        counselorName: currentCounselor.name || ""
+                    });
+                    const res = await fetch(`${GOOGLE_SHEET_API_URL}?${params.toString()}`);
                     const data = await res.json();
-                    if (data.status === "ok" && Array.isArray(data.bookings)) {
-                        myBookings = data.bookings;
+                    if (data.status === "ok") {
+                        if (Array.isArray(data.bookings)) {
+                            counselorBookings = data.bookings;
+                        }
+                        if (data.counselor && typeof data.counselor === "object") {
+                            currentCounselor = {
+                                ...currentCounselor,
+                                ...data.counselor,
+                                slots: Array.isArray(data.slots) ? data.slots : (data.counselor.slots || currentCounselor.slots || [])
+                            };
+                        } else if (Array.isArray(data.slots)) {
+                            currentCounselor.slots = data.slots;
+                        }
+                        localStorage.setItem(COUNSELOR_SESSION_KEY, JSON.stringify(currentCounselor));
                     }
                 } catch (err) {
-                    console.warn("Error loading user bookings:", err);
+                    console.warn("Could not load counselor bookings:", err);
                 }
             }
-            renderMyAppointments();
+
+            updateCounselorCounts();
+            renderCounselorProfile();
+            renderSubmittedCounselorSlots();
+            renderCounselorBookings();
         }
 
-        function renderMyAppointments() {
-            const container = document.getElementById("my-appointments-list");
-            if (!currentUser || !currentUser.userId) {
-                container.innerHTML = `<p class="text-sm text-slate-500">Login with your User ID to view your booked appointments.</p>`;
+        function renderCounselorBookings() {
+            const container = document.getElementById("counselor-bookings-list");
+            if (!container) return;
+
+            if (!currentCounselor || !currentCounselor.therapistId) {
+                container.innerHTML = `<p class="text-sm text-slate-500">Sign in with your Therapist ID and passkey to check booking info.</p>`;
                 return;
             }
-            if (!myBookings.length) {
-                container.innerHTML = `<p class="text-sm text-slate-500">No appointments booked yet for <strong>${currentUser.userId}</strong>.</p>`;
+
+            if (!counselorBookings.length) {
+                container.innerHTML = `<p class="text-sm text-slate-500">No bookings found yet for <strong class="font-mono text-slate-700">${escapeHtml(currentCounselor.therapistId)}</strong>.</p>`;
                 return;
             }
+
             container.innerHTML = `
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead>
-                            <tr class="border-b text-xs uppercase text-slate-400">
-                                <th class="py-2 pr-4">Counselor</th>
-                                <th class="py-2 pr-4">Slot</th>
-                                <th class="py-2 pr-4">Company</th>
-                                <th class="py-2 pr-4">Coupon</th>
-                                <th class="py-2">Paid</th>
+                            <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
+                                <th class="py-2.5 pr-4">userid</th>
+                                <th class="py-2.5 pr-4">username</th>
+                                <th class="py-2.5 pr-4">company</th>
+                                <th class="py-2.5 pr-4">slot</th>
+                                <th class="py-2.5 pr-4">status</th>
+                                <th class="py-2.5">action</th>
                             </tr>
                         </thead>
                         <tbody>
-                            ${myBookings.map(b => `
-                                <tr class="border-b last:border-0">
-                                    <td class="py-2.5 pr-4 font-semibold text-slate-800">${b.counselorName}</td>
-                                    <td class="py-2.5 pr-4">${b.slot}</td>
-                                    <td class="py-2.5 pr-4 text-slate-600">${b.company || "-"}</td>
-                                    <td class="py-2.5 pr-4 font-mono text-xs">${b.coupon || "-"}</td>
-                                    <td class="py-2.5 font-bold text-teal-700">₹${b.finalPrice}</td>
-                                </tr>
-                            `).join("")}
+                            ${counselorBookings.map(b => {
+                                const isDone = String(b.status || "").toLowerCase() === "completed";
+                                const statusLabel = isDone ? "Completed" : "Upcoming";
+                                return `
+                                    <tr class="border-b border-slate-100 last:border-0">
+                                        <td class="py-3 pr-4 font-mono text-xs text-slate-800">${escapeHtml(b.userId || "-")}</td>
+                                        <td class="py-3 pr-4 font-bold text-slate-900">${escapeHtml(b.userName || "-")}</td>
+                                        <td class="py-3 pr-4 text-slate-600">${escapeHtml(b.company || "-")}</td>
+                                        <td class="py-3 pr-4 font-semibold text-teal-900">${escapeHtml(b.slot || "-")}</td>
+                                        <td class="py-3 pr-4">
+                                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${isDone ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-amber-50 text-amber-800 border border-amber-200"}">
+                                                ${escapeHtml(statusLabel)}
+                                            </span>
+                                        </td>
+                                        <td class="py-3">
+                                            ${!isDone && b.bookingId ? `
+                                                <button type="button" onclick="markCompleted('${escapeJsSingle(b.bookingId)}')" class="text-xs bg-slate-900 hover:bg-slate-800 text-white px-2.5 py-1 rounded-lg font-semibold transition">
+                                                    Mark Completed
+                                                </button>
+                                            ` : `<span class="text-xs text-slate-400">—</span>`}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join("")}
                         </tbody>
                     </table>
                 </div>
             `;
+        }
+
+        function renderBookingRows(list) {
+            if (!list.length) {
+                return `<p class="text-xs text-slate-500">No sessions in this status.</p>`;
+            }
+            return `
+                <div class="space-y-2">
+                    ${list.map(b => {
+                        const isDone = String(b.status || "").toLowerCase() === "completed";
+                        return `
+                            <div class="bg-white border border-slate-200/80 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                                <div>
+                                    <span class="font-bold text-slate-900">${escapeHtml(b.slot || "-")}</span>
+                                    <span class="text-slate-500 ml-2">${escapeHtml(b.counselorName || b.therapistId || "")}</span>
+                                </div>
+                                <span class="font-bold px-2 py-0.5 rounded-full ${isDone ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}">${isDone ? "Completed" : "Upcoming"}</span>
+                            </div>
+                        `;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        async function fetchMemberBookings() {
+            if (!currentMember || !currentMember.userId) {
+                renderMemberBookings();
+                return;
+            }
+            if (isApiConfigured()) {
+                try {
+                    const url = `${GOOGLE_SHEET_API_URL}?action=getUserBookings&userId=${encodeURIComponent(currentMember.userId)}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    if (data.status === "ok" && Array.isArray(data.bookings)) {
+                        memberBookings = data.bookings;
+                    }
+                } catch (err) {
+                    console.warn("Error loading member bookings:", err);
+                }
+            }
+            updateMemberUI();
+            renderMemberBookings();
+        }
+
+        function renderMemberBookings() {
+            const upEl = document.getElementById("upcoming-bookings-list");
+            const compEl = document.getElementById("completed-bookings-list");
+
+            if (!currentMember || !currentMember.userId) {
+                const msg = `<p class="text-xs text-slate-500">Login as a member to view bookings.</p>`;
+                upEl.innerHTML = msg;
+                compEl.innerHTML = msg;
+                return;
+            }
+
+            const upcoming = memberBookings.filter(b => String(b.status || "").toLowerCase() !== "completed");
+            const completed = memberBookings.filter(b => String(b.status || "").toLowerCase() === "completed");
+            upEl.innerHTML = renderBookingRows(upcoming);
+            compEl.innerHTML = renderBookingRows(completed);
         }
 
         function addCalendarSlots() {
@@ -732,7 +1153,7 @@
             const count = Number(document.getElementById("slot-count").value) || 1;
 
             if (!dateVal || !timeVal) {
-                alert("Please select both a date and start time.");
+                showToast("Select both a date and start time.", "error");
                 return;
             }
 
@@ -749,22 +1170,28 @@
                 generated.push(`${dateVal} ${h12}:${mins} ${ampm} (15m)`);
             }
 
-            const input = document.getElementById("reg-slots");
-            const existing = input.value.split(",").map(s => s.trim()).filter(Boolean);
-            input.value = Array.from(new Set([...existing, ...generated])).join(", ");
+            const targetInput = document.getElementById("slots-draft-input");
+            const existing = targetInput.value.split(",").map(s => s.trim()).filter(Boolean);
+            targetInput.value = Array.from(new Set([...existing, ...generated])).join(", ");
+            showToast(`Generated ${generated.length} slot(s).`);
         }
 
         async function loadCounselorsFromSheet() {
-            if (!isApiConfigured()) return;
+            if (!currentMember || !currentMember.userId || !isApiConfigured()) {
+                counselors = [];
+                renderCounselors();
+                return;
+            }
             try {
-                const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getCounselors`);
+                const url = `${GOOGLE_SHEET_API_URL}?action=getCounselors&userId=${encodeURIComponent(currentMember.userId)}`;
+                const res = await fetch(url);
                 const data = await res.json();
-                if (data.status === "ok" && Array.isArray(data.counselors) && data.counselors.length > 0) {
+                if (data.status === "ok" && Array.isArray(data.counselors)) {
                     counselors = data.counselors;
                     renderCounselors();
                 }
             } catch (err) {
-                console.warn("Using fallback counselors:", err);
+                console.warn("Could not load counselors:", err);
             }
         }
 
@@ -773,83 +1200,99 @@
             document.getElementById(`sec-${tabName}`).classList.remove("hidden");
 
             document.querySelectorAll(".tab-btn").forEach(btn => {
-                btn.classList.remove("text-teal-700", "bg-teal-50");
+                btn.classList.remove("text-teal-800", "bg-teal-50", "ring-1", "ring-teal-200/80");
                 btn.classList.add("text-slate-600");
             });
             const activeBtn = document.getElementById(`tab-${tabName}`);
             activeBtn.classList.remove("text-slate-600");
-            activeBtn.classList.add("text-teal-700", "bg-teal-50");
+            activeBtn.classList.add("text-teal-800", "bg-teal-50", "ring-1", "ring-teal-200/80");
 
-            if (tabName === "map") initMap();
-            if (tabName === "account") fetchMyAppointments();
-            if (tabName === "counselor") updateTherapistUI();
-        }
-
-        function filterCounselors(filter, btnEl) {
-            activeFilter = filter;
-            document.querySelectorAll(".filter-btn").forEach(btn => {
-                btn.classList.remove("bg-slate-900", "text-white");
-                btn.classList.add("bg-slate-100", "text-slate-600");
-            });
-            if (btnEl) {
-                btnEl.classList.remove("bg-slate-100", "text-slate-600");
-                btnEl.classList.add("bg-slate-900", "text-white");
+            if (tabName === "hubs") initMap();
+            if (tabName === "eap") {
+                loadCompaniesFromSheet();
+                renderEapCompanyDirectory();
             }
-            renderCounselors();
+            if (tabName === "member") {
+                loadCompaniesFromSheet();
+                updateMemberUI();
+                if (currentMember?.userId) {
+                    fetchMemberBookings();
+                    loadCounselorsFromSheet();
+                }
+            }
+            if (tabName === "counselor") {
+                updateCounselorUI();
+                fetchCounselorBookings();
+            }
         }
 
         function renderCounselors() {
             const grid = document.getElementById("counselor-grid");
-            const filtered = activeFilter === "all"
-                ? counselors
-                : counselors.filter(c => c.tags.includes(activeFilter));
+            if (!grid) return;
 
-            if (filtered.length === 0) {
-                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-xl border text-center text-slate-500 text-sm">No counselors match this filter right now.</div>`;
+            if (!currentMember || !currentMember.userId) {
+                grid.innerHTML = "";
                 return;
             }
 
-            grid.innerHTML = filtered.map(c => `
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between hover:border-teal-300 transition">
-                    <div>
-                        <div class="flex justify-between items-start gap-2">
-                            <div>
-                                <h3 class="font-bold text-lg text-slate-900">${c.name}</h3>
-                                <p class="text-xs text-slate-500">${c.title} • <span class="font-medium text-slate-700">${c.city}</span></p>
+            const searchTerm = (document.getElementById("counselor-search")?.value || "").trim().toLowerCase();
+            const cityFilter = (document.getElementById("counselor-city-filter")?.value || "").trim().toLowerCase();
+
+            const filtered = counselors.filter(c => {
+                const tags = Array.isArray(c.tags) ? c.tags : [];
+                const matchesCity = !cityFilter || String(c.city || "").toLowerCase().includes(cityFilter);
+                const haystack = `${c.name || ""} ${c.title || ""} ${c.city || ""} ${c.therapistId || ""} ${tags.join(" ")}`.toLowerCase();
+                return matchesCity && (!searchTerm || haystack.includes(searchTerm));
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-slate-50 p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-xs">No counselors available.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(c => {
+                const tags = Array.isArray(c.tags) ? c.tags : [];
+                const slots = Array.isArray(c.slots) ? c.slots : [];
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-3">
+                                <div>
+                                    <h3 class="font-bold text-base text-slate-900">${escapeHtml(c.name || c.therapistId)}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(c.city || "")} • <span class="font-mono">${escapeHtml(c.therapistId || "")}</span></p>
+                                </div>
+                                <span class="text-sm font-extrabold text-slate-900">₹${escapeHtml(c.rate15Min ?? 0)}</span>
                             </div>
-                            <span class="text-xs font-bold bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full border border-amber-200">
-                                <i class="fa-solid fa-star mr-1"></i>${c.rating}
-                            </span>
-                        </div>
 
-                        <div class="flex flex-wrap gap-1.5 mt-4">
-                            ${c.tags.map(t => `<span class="text-[11px] bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full font-medium">${t}</span>`).join("")}
-                        </div>
+                            ${tags.length ? `
+                                <div class="flex flex-wrap gap-1.5 mt-3">
+                                    ${tags.map(t => `<span class="text-[11px] bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-semibold">${escapeHtml(t)}</span>`).join("")}
+                                </div>
+                            ` : ""}
 
-                        <div class="mt-5">
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Available 15-Min Slots</span>
-                            <div class="flex flex-wrap gap-2">
-                                ${c.slots.length ? c.slots.map(slot => `
-                                    <button onclick="openBookingModal(${c.id}, '${slot.replace(/'/g, "\\'")}')" class="text-xs bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-                                        ${slot}
-                                    </button>
-                                `).join("") : `<span class="text-xs text-slate-400 italic">No open slots today</span>`}
+                            <div class="mt-4">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Choose a Slot</span>
+                                <div class="flex flex-wrap gap-2">
+                                    ${slots.length ? slots.map(slot => `
+                                        <button type="button" onclick="openBookingModal('${escapeJsSingle(c.id)}', '${escapeJsSingle(slot)}')" class="text-xs bg-slate-100 hover:bg-teal-600 hover:text-white text-slate-700 px-3 py-1.5 rounded-lg font-semibold transition">
+                                            ${escapeHtml(slot)}
+                                        </button>
+                                    `).join("") : `<span class="text-xs text-slate-400 italic">No open slots</span>`}
+                                </div>
                             </div>
                         </div>
                     </div>
-
-                    <div class="mt-6 pt-4 border-t flex items-center justify-between">
-                        <span class="text-xs text-slate-500">15-min consultation</span>
-                        <span class="text-lg font-extrabold text-slate-900">₹${c.rate15Min}</span>
-                    </div>
-                </div>
-            `).join("");
+                `;
+            }).join("");
         }
 
         function openBookingModal(counselorId, slot) {
-            if (!currentUser || !currentUser.userId) {
-                alert("Please register or log in with your User ID before booking an appointment.");
-                switchTab("account");
+            if (!currentMember || !currentMember.userId) {
+                showToast("Please sign in as a member first.", "error");
+                return;
+            }
+            if (getRemainingSessions() <= 0) {
+                showToast(`You have used all ${MAX_SESSIONS} sessions.`, "error");
                 return;
             }
 
@@ -857,17 +1300,16 @@
             if (!counselor) return;
 
             selectedBooking = { counselor, slot };
-            discountMultiplier = 1;
-            document.getElementById("coupon-code").value = "";
-            document.getElementById("coupon-message").classList.add("hidden");
+            const suggestedCode = getCompanyPlanCode(currentMember.company);
+            document.getElementById("coupon-code").value = suggestedCode;
+            applyCoupon();
 
             document.getElementById("modal-summary").innerHTML = `
-                <div><strong class="text-slate-900">User:</strong> ${currentUser.name} (${currentUser.userId})</div>
-                <div><strong class="text-slate-900">Counselor:</strong> ${counselor.name} (${counselor.city})</div>
-                <div><strong class="text-slate-900">Slot:</strong> ${slot}</div>
-                <div><strong class="text-slate-900">Base Fee:</strong> ₹${counselor.rate15Min}</div>
+                <div><span class="text-slate-500">Member:</span> <strong class="text-slate-900">${escapeHtml(currentMember.name)}</strong> <span class="font-mono text-xs">(${escapeHtml(currentMember.userId)})</span></div>
+                <div><span class="text-slate-500">Company:</span> <strong class="text-slate-900">${escapeHtml(currentMember.company || "-")}</strong></div>
+                <div><span class="text-slate-500">Counselor:</span> <strong class="text-slate-900">${escapeHtml(counselor.name || counselor.therapistId)}</strong></div>
+                <div><span class="text-slate-500">Slot:</span> <strong class="text-teal-800">${escapeHtml(slot)}</strong></div>
             `;
-            updateFinalPrice();
             document.getElementById("booking-modal").classList.remove("hidden");
         }
 
@@ -876,106 +1318,102 @@
             selectedBooking = null;
         }
 
+        function quickApplyCoupon(code) {
+            document.getElementById("coupon-code").value = code;
+            applyCoupon();
+        }
+
         function applyCoupon() {
             const code = document.getElementById("coupon-code").value.trim().toUpperCase();
             const msg = document.getElementById("coupon-message");
             msg.classList.remove("hidden");
 
-            if (code === "CORP100") {
+            if (code === "WELLNESS100") {
                 discountMultiplier = 0;
-                msg.className = "text-xs font-medium text-emerald-700";
-                msg.textContent = "CORP100 applied: 100% covered by corporate EAP.";
+                msg.className = "text-xs font-semibold text-teal-800";
+                msg.textContent = "WELLNESS100 applied: 100% company covered.";
             } else if (code === "WELLNESS50") {
                 discountMultiplier = 0.5;
-                msg.className = "text-xs font-medium text-indigo-700";
-                msg.textContent = "WELLNESS50 applied: 50% discount active.";
+                msg.className = "text-xs font-semibold text-indigo-800";
+                msg.textContent = "WELLNESS50 applied: 50% company subsidy.";
             } else {
                 discountMultiplier = 1;
-                msg.className = "text-xs font-medium text-rose-600";
-                msg.textContent = "Invalid code. Try CORP100 or WELLNESS50.";
+                msg.className = "text-xs font-semibold text-rose-600";
+                msg.textContent = "Use WELLNESS50 or WELLNESS100.";
             }
             updateFinalPrice();
         }
 
         function updateFinalPrice() {
             if (!selectedBooking) return;
-            const total = Math.round(selectedBooking.counselor.rate15Min * discountMultiplier);
+            const total = Math.round((Number(selectedBooking.counselor.rate15Min) || 0) * discountMultiplier);
             document.getElementById("final-price").textContent = `₹${total}`;
         }
 
         async function confirmBooking() {
-            if (!selectedBooking || !currentUser) return;
+            if (!selectedBooking || !currentMember) return;
             const btn = document.getElementById("confirm-booking-btn");
             btn.disabled = true;
             btn.textContent = "Booking...";
 
             const { counselor, slot } = selectedBooking;
             const coupon = document.getElementById("coupon-code").value.trim().toUpperCase();
-            const finalPrice = Math.round(counselor.rate15Min * discountMultiplier);
-
-            counselor.slots = counselor.slots.filter(s => s !== slot);
-            renderCounselors();
-
-            myBookings.unshift({
-                counselorName: counselor.name,
-                slot,
-                company: currentUser.company,
-                coupon: coupon || "-",
-                finalPrice
-            });
-            renderMyAppointments();
+            const finalPrice = Math.round((Number(counselor.rate15Min) || 0) * discountMultiplier);
 
             if (isApiConfigured()) {
                 try {
-                    await fetch(GOOGLE_SHEET_API_URL, {
+                    const res = await fetch(GOOGLE_SHEET_API_URL, {
                         method: "POST",
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "bookSlot",
-                            userId: currentUser.userId,
-                            userName: currentUser.name,
-                            company: currentUser.company,
+                            userId: currentMember.userId,
+                            userName: currentMember.name,
+                            company: currentMember.company,
                             counselorId: counselor.id,
-                            counselorName: counselor.name,
-                            city: counselor.city,
+                            therapistId: counselor.therapistId || "",
+                            counselorName: counselor.name || "",
+                            city: counselor.city || "",
                             slot,
                             coupon,
                             finalPrice
                         })
                     });
+                    const data = await res.json();
+                    if (data.status === "error") {
+                        showToast(data.message || "Booking failed.", "error");
+                        btn.disabled = false;
+                        btn.textContent = "Confirm Booking";
+                        return;
+                    }
                 } catch (err) {
-                    console.error("Failed to sync booking to Google Sheet:", err);
+                    console.error("Failed to save booking:", err);
+                    showToast("Could not save booking.", "error");
+                    btn.disabled = false;
+                    btn.textContent = "Confirm Booking";
+                    return;
                 }
             }
 
             btn.disabled = false;
             btn.textContent = "Confirm Booking";
             closeModal();
-            alert(`Booked ${slot} with ${counselor.name} under ${currentUser.userId} (Total: ₹${finalPrice}).`);
+            await Promise.all([fetchMemberBookings(), loadCounselorsFromSheet()]);
+            showToast(`Booked ${slot}`);
         }
 
         async function handleCounselorRegister(e) {
             e.preventDefault();
             const btn = document.getElementById("register-btn");
             btn.disabled = true;
-            btn.textContent = "Publishing...";
+            btn.textContent = "Registering...";
 
             const name = document.getElementById("reg-name").value.trim();
             const passkey = document.getElementById("reg-passkey").value.trim();
             const tags = Array.from(document.querySelectorAll(".spec-check:checked")).map(cb => cb.value);
-            const rate15Min = Number(document.getElementById("reg-rate").value) || 250;
+            const rate15Min = Number(document.getElementById("reg-rate").value) || 0;
             const city = document.getElementById("reg-city").value.trim();
             const slots = document.getElementById("reg-slots").value.split(",").map(s => s.trim()).filter(Boolean);
-
-            const newCounselorPayload = {
-                name,
-                passkey,
-                title: "Verified Counselor",
-                tags: tags.length ? tags : ["Anxiety"],
-                rate15Min,
-                city,
-                slots
-            };
 
             if (isApiConfigured()) {
                 try {
@@ -984,44 +1422,63 @@
                         headers: { "Content-Type": "text/plain;charset=utf-8" },
                         body: JSON.stringify({
                             action: "registerCounselor",
-                            counselor: newCounselorPayload
+                            counselor: { name, passkey, title: "Counselor", tags, rate15Min, city, slots }
                         })
                     });
                     const data = await res.json();
                     if (data.status === "ok" && data.counselor && data.counselor.therapistId) {
-                        currentTherapist = { ...data.counselor, passkey };
-                        localStorage.setItem(THERAPIST_SESSION_KEY, JSON.stringify(currentTherapist));
+                        currentCounselor = { ...data.counselor, passkey };
+                        localStorage.setItem(COUNSELOR_SESSION_KEY, JSON.stringify(currentCounselor));
                         document.getElementById("th-generated-id").textContent = data.counselor.therapistId;
                         document.getElementById("th-generated-box").classList.remove("hidden");
                         document.getElementById("th-login-id").value = data.counselor.therapistId;
-                        updateTherapistUI();
+                        updateCounselorUI();
+                        await fetchCounselorBookings();
+                        showToast(`Registered ${data.counselor.therapistId}`);
+                    } else {
+                        showToast(data.message || "Registration failed.", "error");
                     }
-                    await loadCounselorsFromSheet();
                 } catch (err) {
-                    console.error("Failed to save counselor to Google Sheet:", err);
+                    console.error("Failed to save counselor:", err);
                 }
-            } else {
-                counselors.unshift({ ...newCounselorPayload, id: Date.now(), rating: "5.0" });
-                renderCounselors();
             }
 
             e.target.reset();
             btn.disabled = false;
-            btn.textContent = "Register & Publish Inventory";
+            btn.textContent = "Register & Issue Therapist ID";
         }
 
-        function initMap() {
+        async function loadHubsFromSheet() {
+            if (isApiConfigured()) {
+                try {
+                    const res = await fetch(`${GOOGLE_SHEET_API_URL}?action=getHubs`);
+                    const data = await res.json();
+                    if (data.status === "ok" && Array.isArray(data.hubs) && data.hubs.length) {
+                        hubCities = data.hubs;
+                        return hubCities;
+                    }
+                } catch (err) {
+                    console.warn("Could not load hubs from sheet, using India hub examples:", err);
+                }
+            }
+            hubCities = INDIA_HUB_EXAMPLES;
+            return hubCities;
+        }
+
+        async function initMap() {
             const listEl = document.getElementById("city-list");
-            listEl.innerHTML = metroCities.map(c => `
-                <div class="flex justify-between items-center border-b pb-2.5 text-sm">
-                    <span class="font-semibold text-slate-800">${c.name}</span>
-                    <span class="font-mono text-xs bg-teal-50 text-teal-700 px-2.5 py-1 rounded-full">${c.users.toLocaleString()} active</span>
+            await loadHubsFromSheet();
+
+            listEl.innerHTML = hubCities.map(c => `
+                <div class="flex justify-between items-center border-b border-slate-100 pb-2.5 text-sm">
+                    <span class="font-semibold text-slate-800">${escapeHtml(c.name)}</span>
+                    <span class="font-mono text-xs bg-teal-50 text-teal-800 border border-teal-200/60 px-2.5 py-1 rounded-full">${Number(c.users || 0).toLocaleString()} active members</span>
                 </div>
             `).join("");
 
             if (mapInstance) {
-                setTimeout(() => mapInstance.invalidateSize(), 100);
-                return;
+                mapInstance.remove();
+                mapInstance = null;
             }
 
             mapInstance = L.map("map").setView([20.5937, 78.9629], 5);
@@ -1029,24 +1486,37 @@
                 attribution: "&copy; OpenStreetMap contributors"
             }).addTo(mapInstance);
 
-            metroCities.forEach(c => {
+            hubCities.forEach(c => {
                 L.circleMarker([c.lat, c.lng], {
-                    radius: Math.max(8, Math.min(20, c.users / 100)),
+                    radius: Math.max(8, Math.min(20, (Number(c.users) || 100) / 100)),
                     color: "#0f766e",
                     fillColor: "#10b981",
                     fillOpacity: 0.75
-                }).addTo(mapInstance).bindPopup(`<strong>${c.name}</strong><br>${c.users.toLocaleString()} active users`);
+                }).addTo(mapInstance).bindPopup(`<strong>${escapeHtml(c.name)}</strong><br>${Number(c.users || 0).toLocaleString()} active members`);
             });
         }
 
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !document.getElementById("booking-modal").classList.contains("hidden")) {
+                closeModal();
+            }
+        });
+
         document.getElementById("slot-date").valueAsDate = new Date();
-        updateAuthUI();
-        updateTherapistUI();
+        updateMemberUI();
+        updateCounselorUI();
+        updateCounselorCounts();
         loadCompaniesFromSheet();
-        renderCounselors();
-        renderMyAppointments();
-        loadCounselorsFromSheet();
-        if (currentUser?.userId) fetchMyAppointments();
+        renderEapCompanyDirectory();
+        renderMemberBookings();
+        renderCounselorBookings();
+        if (currentMember?.userId) {
+            fetchMemberBookings();
+            loadCounselorsFromSheet();
+        }
+        if (currentCounselor?.therapistId) {
+            fetchCounselorBookings();
+        }
     </script>
 </body>
 </html>
